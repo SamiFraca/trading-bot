@@ -1,0 +1,47 @@
+import { Controller, Get } from '@nestjs/common';
+import { CandleBuilderService } from './candle-builder.service';
+
+@Controller('candles')
+export class CandleController {
+  constructor(private readonly candleBuilderService: CandleBuilderService) {}
+
+  @Get()
+  getCandles() {
+    const candles = this.candleBuilderService.getCandles();
+    return {
+      total: candles.length,
+      candles: candles.map((c) => ({
+        time: new Date(c.timestamp).toLocaleString(),
+        open: c.open,
+        high: c.high,
+        low: c.low,
+        close: c.close,
+        volume: c.volume,
+        isClosed: c.isClosed,
+      })),
+    };
+  }
+
+  @Get('last')
+  getLastCandle() {
+    const candle = this.candleBuilderService.getLastCandle();
+    if (!candle) {
+      return { message: 'No candles available' };
+    }
+
+    return {
+      time: new Date(candle.timestamp).toISOString(),
+      open: candle.open,
+      high: candle.high,
+      low: candle.low,
+      close: candle.close,
+      volume: candle.volume,
+      isClosed: candle.isClosed,
+    };
+  }
+
+  @Get('count')
+  getCandleCount() {
+    return { count: this.candleBuilderService.getCandleCount() };
+  }
+}
