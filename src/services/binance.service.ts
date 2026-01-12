@@ -2,6 +2,7 @@ import { BinanceWebSocketMessage } from '@interfaces/binance.interface';
 import { Candle } from '@interfaces/candle.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { CandleBuilderService } from '@services/candle-builder.service';
+import { EmaService } from '@services/ema.service';
 import WebSocket from 'ws';
 
 @Injectable()
@@ -11,7 +12,10 @@ export class BinanceService {
   private readonly BINANCE_FUTURES_TESTNET_WS =
     'wss://stream.binancefuture.com/ws';
 
-  constructor(private readonly candleBuilderService: CandleBuilderService) {
+  constructor(
+    private readonly candleBuilderService: CandleBuilderService,
+    private readonly emaService: EmaService,
+  ) {
     this.connect();
   }
 
@@ -88,10 +92,22 @@ export class BinanceService {
     // Store candle in memory
     this.candleBuilderService.addCandle(candle);
 
-    // Log candle data
+    // Get all candles for EMA calculation
+    const allCandles = this.candleBuilderService.getCandles();
+
+    // Calculate EMAs
+    const ema20 = this.emaService.calculateEMA(allCandles, 20);
+    const ema50 = this.emaService.calculateEMA(allCandles, 50);
+    const ema200 = this.emaService.calculateEMA(allCandles, 200);
+
+    //Log core candle data      
+    // `📊 Candle | Time: ${new Date(k.t).toLocaleString()} | ` +
+    // `Open: ${k.o} | High: ${k.h} | Low: ${k.l} | Close: ${k.c}`,
+
+    // Log candle data with EMAs
     this.logger.log(
-      `📊 Candle | Time: ${new Date(k.t).toLocaleString()} | ` +
-        `Open: ${k.o} | High: ${k.h} | Low: ${k.l} | Close: ${k.c}`,
+      `📊 Price: ${k.c} | EMA20: ${ema20?.toFixed(2) || 'N/A'} | ` +
+        `EMA50: ${ema50?.toFixed(2) || 'N/A'} | EMA200: ${ema200?.toFixed(2) || 'N/A'}`,
     );
 
     if (k.x) {
@@ -99,3 +115,4 @@ export class BinanceService {
     }
   }
 }
+
