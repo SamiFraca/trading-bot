@@ -16,7 +16,7 @@ export class TrendDetectorService {
 
   detectTrend(): Trend {
     const candles = this.candleBuilderService.getCandles();
-    
+
     if (candles.length < this.EMA_PERIOD) {
       this.logger.warn(
         `Not enough candles for EMA${this.EMA_PERIOD} calculation. Need ${this.EMA_PERIOD}, have ${candles.length}`,
@@ -26,7 +26,10 @@ export class TrendDetectorService {
 
     const latestCandle = candles[candles.length - 1];
     const ema200 = this.emaService.getLatestEMA(candles, this.EMA_PERIOD);
-    const ema200Values = this.emaService.calculateEMAArray(candles, this.EMA_PERIOD);
+    const ema200Values = this.emaService.calculateEMAArray(
+      candles,
+      this.EMA_PERIOD,
+    );
 
     if (!ema200 || ema200Values.length < 2) {
       this.logger.warn('Unable to calculate EMA200');
@@ -48,7 +51,7 @@ export class TrendDetectorService {
 
   logTrend(): void {
     const trend = this.detectTrend();
-    
+
     if (trend !== 'NEUTRAL') {
       this.logger.log(`[BTCUSDT][15m] Trend: ${trend}`);
     }
@@ -62,7 +65,7 @@ export class TrendDetectorService {
     isEMARising: boolean;
   } {
     const candles = this.candleBuilderService.getCandles();
-    
+
     if (candles.length === 0) {
       return {
         trend: 'NEUTRAL',
@@ -75,7 +78,10 @@ export class TrendDetectorService {
 
     const latestCandle = candles[candles.length - 1];
     const ema200 = this.emaService.getLatestEMA(candles, this.EMA_PERIOD);
-    const ema200Values = this.emaService.calculateEMAArray(candles, this.EMA_PERIOD);
+    const ema200Values = this.emaService.calculateEMAArray(
+      candles,
+      this.EMA_PERIOD,
+    );
 
     const trend = this.detectTrend();
 
@@ -84,7 +90,10 @@ export class TrendDetectorService {
       ema200,
       currentPrice: latestCandle.close,
       isCloseAboveEMA: ema200 ? latestCandle.close > ema200 : false,
-      isEMARising: ema200Values.length >= 2 ? this.emaService.isEMARising(ema200Values) : false,
+      isEMARising:
+        ema200Values.length >= 2
+          ? this.emaService.isEMARising(ema200Values)
+          : false,
     };
   }
   getTrendWithCustomEMA(emaPeriod: number): {
@@ -96,7 +105,7 @@ export class TrendDetectorService {
     emaPeriod: number;
   } {
     const candles = this.candleBuilderService.getCandles();
-    
+
     if (candles.length < emaPeriod) {
       return {
         trend: 'NEUTRAL',
@@ -157,4 +166,3 @@ export class TrendDetectorService {
     }
   }
 }
-

@@ -3,7 +3,7 @@ name: Deploy Trading Bot
 on:
   push:
     branches:
-      - master  # or your default branch
+      - master  # Deploy whenever master is updated
 
 jobs:
   deploy:
@@ -37,12 +37,19 @@ jobs:
             git fetch origin
             git reset --hard origin/master
 
+            # Remove old build
+            rm -rf dist
+
             # Install dependencies
             npm install
 
             # Build NestJS app
             npm run build
 
+            # Make sure main.ts listens on all interfaces
+            sed -i "s/app.listen(3000)/app.listen(3000, '0.0.0.0')/" src/main.ts || true
+
             # Restart PM2 or start if not running
-            pm2 restart trading-bot || pm2 start dist/main.js --name trading-bot
+            pm2 delete trading-bot || true
+            pm2 start dist/main.js --name trading-bot
           '

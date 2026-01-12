@@ -1,9 +1,8 @@
-import { Injectable, } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Candle } from '../interfaces/candle.interface';
 
 @Injectable()
 export class EmaService {
-
   calculateEMA(candles: Candle[], period: number): number | null {
     if (candles.length < period) {
       return null;
@@ -51,7 +50,7 @@ export class EmaService {
 
     const emaValues: number[] = [];
     const multiplier = 2 / (period + 1);
-    
+
     // Calculate SMA for the first EMA value
     let sum = 0;
     for (let i = 0; i < period; i++) {
@@ -62,7 +61,9 @@ export class EmaService {
 
     // Calculate EMA for remaining candles
     for (let i = period; i < candles.length; i++) {
-      const currentEMA = (candles[i].close - emaValues[emaValues.length - 1]) * multiplier + emaValues[emaValues.length - 1];
+      const currentEMA =
+        (candles[i].close - emaValues[emaValues.length - 1]) * multiplier +
+        emaValues[emaValues.length - 1];
       emaValues.push(currentEMA);
     }
 
@@ -72,10 +73,10 @@ export class EmaService {
   // Check if EMA is rising (current > previous)
   isEMARising(emaValues: number[]): boolean {
     if (emaValues.length < 2) return false;
-    
+
     const current = emaValues[emaValues.length - 1];
     const previous = emaValues[emaValues.length - 2];
-    
+
     return current > previous;
   }
 
