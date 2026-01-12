@@ -27,14 +27,6 @@ jobs:
           ssh -o StrictHostKeyChecking=no deploy@13.61.150.158 <<EOF
             set -e
 
-            # --- Debug: Check if environment variables are loaded ---
-            echo "🔍 Debugging environment variables:"
-            echo "DB_HOST: ${DB_HOST:-'NOT_SET'}"
-            echo "DB_PORT: ${DB_PORT:-'NOT_SET'}"
-            echo "DB_USERNAME: ${DB_USERNAME:-'NOT_SET'}"
-            echo "DB_NAME: ${DB_NAME:-'NOT_SET'}"
-            echo "DB_PASSWORD length: ${#DB_PASSWORD:-0}"
-
             mkdir -p ~/trading-bot
             cd ~/trading-bot
 
@@ -56,23 +48,10 @@ jobs:
               "$DB_PASSWORD" \
               "$DB_NAME" > .env
 
-            # --- Debug: Verify .env file contents ---
-            echo "🔍 Verifying .env file:"
-            cat .env | head -6
-
             rm -rf dist
 
             npm install
             npm run build
-
-            # --- Debug: Test database connection ---
-            echo "🔍 Testing database connection..."
-            if PGPASSWORD="$DB_PASSWORD" psql -h "$DB_HOST" -U "$DB_USERNAME" -d "$DB_NAME" -c "SELECT version();" 2>/dev/null; then
-              echo "✅ Database connection successful"
-            else
-              echo "❌ Database connection failed"
-              echo "Host: $DB_HOST, User: $DB_USERNAME, DB: $DB_NAME"
-            fi
 
             pm2 delete trading-bot || true
             pm2 start dist/main.js --name trading-bot
