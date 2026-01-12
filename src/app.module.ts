@@ -3,7 +3,7 @@ import { AppController } from './controllers/app.controller';
 import { CandleController } from './controllers/candle.controller';
 import { AppService } from './services/app.service';
 import { BinanceService } from './services/binance.service';
-import { CandleBuilderService } from './services/candle-builder.servicessddds';
+import { CandleBuilderService } from './services/candle-builder.servicessdddsddd';
 
 @Module({
   imports: [],
