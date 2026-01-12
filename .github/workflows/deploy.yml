@@ -20,11 +20,29 @@ jobs:
       - name: Deploy to EC2
         run: |
           ssh -o StrictHostKeyChecking=no deploy@13.61.150.158 '
-            cd /home/deploy/trading-bot || git clone git@github.com:SamiFraca/trading-bot.git /home/deploy/trading-bot
+            # Ensure deployment folder exists
+            mkdir -p /home/deploy/trading-bot
             cd /home/deploy/trading-bot
-            git reset --hard
-            git pull
+
+            # Add GitHub to known hosts to avoid verification errors
+            ssh-keyscan github.com >> ~/.ssh/known_hosts
+
+            # Initialize git if needed
+            if [ ! -d ".git" ]; then
+              git init
+              git remote add origin git@github.com:SamiFraca/trading-bot.git
+            fi
+
+            # Fetch latest changes and reset to master
+            git fetch origin
+            git reset --hard origin/master
+
+            # Install dependencies
             npm install
+
+            # Build NestJS app
             npm run build
+
+            # Restart PM2 or start if not running
             pm2 restart trading-bot || pm2 start dist/main.js --name trading-bot
           '
