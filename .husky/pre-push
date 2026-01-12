@@ -22,12 +22,15 @@ echo "$MODIFIED_FILES"
 TS_FILES=$(echo "$MODIFIED_FILES" | grep '\.ts$' || echo "")
 
 if [ -z "$TS_FILES" ]; then
-    echo "No TypeScript files modified, skipping linting"
+    echo "No TypeScript files modified, skipping checks"
     exit 0
 fi
 
 echo "Running Biome lint and format on modified files..."
 echo "$TS_FILES" | xargs pnpm biome lint --write
 echo "$TS_FILES" | xargs pnpm biome format --write
+
+echo "Running TypeScript type-check..."
+pnpm tsc --noEmit
 
 echo "Pre-push checks passed!"
