@@ -63,7 +63,8 @@ export class CandleRepository {
     });
 
     if (candlesToDelete.length > 0) {
-      const oldestTimestamp = candlesToDelete[candlesToDelete.length - 1].timestamp;
+      const oldestTimestamp =
+        candlesToDelete[candlesToDelete.length - 1].timestamp;
       await this.candleRepository.delete({
         timestamp: LessThan(oldestTimestamp),
       });

@@ -17,10 +17,12 @@ export class CandleBuilderService implements OnModuleInit {
   private async loadCandlesFromDatabase(): Promise<void> {
     try {
       this.logger.log('Loading candles from database...');
-      const dbCandles = await this.candleRepository.getLatestCandles(this.MAX_CANDLES);
-      
+      const dbCandles = await this.candleRepository.getLatestCandles(
+        this.MAX_CANDLES,
+      );
+
       // Convert database candles to interface format
-      this.candles = dbCandles.map(dbCandle => ({
+      this.candles = dbCandles.map((dbCandle) => ({
         timestamp: Number(dbCandle.timestamp),
         open: Number(dbCandle.open),
         high: Number(dbCandle.high),
