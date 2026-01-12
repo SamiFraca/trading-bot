@@ -5,11 +5,12 @@ import { CandleController } from '@controllers/candle.controller';
 import { BinanceService } from '@services/binance.service';
 import { CandleBuilderService } from '@services/candle-builder.service';
 import { EmaService } from '@services/ema.service';
-import { TrendModule } from '@modules/trend.module';
+import { TrendController } from '@controllers/trend.controller';
+import { TrendDetectorService } from '@services/trend-detector.service';
 
 @Module({
-  imports: [TrendModule],
-  controllers: [AppController, CandleController],
-  providers: [AppService, BinanceService, CandleBuilderService, EmaService],
+  imports: [],
+  controllers: [AppController, CandleController, TrendController],
+  providers: [AppService, BinanceService, CandleBuilderService, EmaService, TrendDetectorService],
 })
 export class AppModule {}
