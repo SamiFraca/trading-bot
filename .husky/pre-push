@@ -31,6 +31,10 @@ echo "$TS_FILES" | xargs pnpm biome lint --write
 echo "$TS_FILES" | xargs pnpm biome format --write
 
 echo "Running TypeScript type-check..."
-pnpm tsc --noEmit
+if ! pnpm tsc --noEmit; then
+    echo "❌ TypeScript type-check failed!"
+    echo "Fix the errors above and try pushing again."
+    exit 1
+fi
 
-echo "Pre-push checks passed!"
+echo "✅ Pre-push checks passed!"
