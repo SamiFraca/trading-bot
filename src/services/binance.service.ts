@@ -91,7 +91,7 @@ export class BinanceService {
     // Log candle data
     this.logger.log(
       `📊 Candle | Time: ${new Date(k.t).toLocaleString()} | ` +
-      `Open: ${k.o} | High: ${k.h} | Low: ${k.l} | Close: ${k.c}`,
+        `Open: ${k.o} | High: ${k.h} | Low: ${k.l} | Close: ${k.c}`,
     );
 
     if (k.x) {
