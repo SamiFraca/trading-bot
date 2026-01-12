@@ -11,6 +11,12 @@ import { TrendController } from './controllers/trend.controller';
 @Module({
   imports: [],
   controllers: [AppController, CandleController, TrendController],
-  providers: [AppService, BinanceService, CandleBuilderService, EmaService, TrendDetectorService],
+  providers: [
+    AppService,
+    BinanceService,
+    CandleBuilderService,
+    EmaService,
+    TrendDetectorService,
+  ],
 })
 export class AppModule {}
