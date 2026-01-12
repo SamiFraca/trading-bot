@@ -3,11 +3,12 @@ name: Deploy Trading Bot
 on:
   push:
     branches:
-      - master  # Deploy whenever master is updated
+      - master
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repo
         uses: actions/checkout@v3
@@ -18,36 +19,41 @@ jobs:
           ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
 
       - name: Deploy to EC2
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_PORT: ${{ secrets.DB_PORT }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_NAME: ${{ secrets.DB_NAME }}
         run: |
-          ssh -o StrictHostKeyChecking=no deploy@13.61.150.158 '
-            # Ensure deployment folder exists
-            mkdir -p /home/deploy/trading-bot
-            cd /home/deploy/trading-bot
+          ssh -o StrictHostKeyChecking=no deploy@13.61.150.158 << 'EOF'
+            set -e
 
-            # Add GitHub to known hosts to avoid verification errors
+            cd /home/deploy
+            mkdir -p trading-bot
+            cd trading-bot
+
             ssh-keyscan github.com >> ~/.ssh/known_hosts
 
-            # Initialize git if needed
             if [ ! -d ".git" ]; then
               git init
               git remote add origin git@github.com:SamiFraca/trading-bot.git
             fi
 
-            # Fetch latest changes and reset to master
             git fetch origin
             git reset --hard origin/master
 
-            # Set up environment variables
-            echo "Creating .env file from environment variables..."
-            echo "DB_HOST=${{ secrets.DB_HOST }}" > .env
-            echo "DB_PORT=${{ secrets.DB_PORT }}" >> .env
-            echo "DB_USERNAME=${{ secrets.DB_USERNAME }}" >> .env
-            echo "DB_PASSWORD=${{ secrets.DB_PASSWORD }}" >> .env
-            echo "DB_NAME=${{ secrets.DB_NAME }}" >> .env
-            echo "NODE_ENV=production" >> .env
-            echo "PORT=3000" >> .env
+            echo "📝 Writing .env"
+            cat > .env << ENV
+            DB_HOST=${DB_HOST}
+            DB_PORT=${DB_PORT}
+            DB_USERNAME=${DB_USERNAME}
+            DB_PASSWORD=${DB_PASSWORD}
+            DB_NAME=${DB_NAME}
+            NODE_ENV=production
+            PORT=3000
+            ENV
 
-            echo "Remove old build"
             rm -rf dist
 
             echo "📦 Installing dependencies"
@@ -57,20 +63,16 @@ jobs:
             npm run build
 
             echo "🗄️ Checking PostgreSQL availability"
-            psql -h localhost -U ${{
-              secrets.DB_USERNAME
-            }} -d ${{
-              secrets.DB_NAME
-            }} -c "SELECT 1;" > /dev/null
+            PGPASSWORD="${DB_PASSWORD}" \
+              psql -h "${DB_HOST}" -U "${DB_USERNAME}" -d "${DB_NAME}" -c "SELECT 1;" > /dev/null
 
             echo "📜 Running DB migrations"
-            npm run migration:run || true
+            npm run migration:run
 
             echo "♻️ Restarting PM2"
             pm2 delete trading-bot || true
             pm2 start dist/main.js --name trading-bot
-
             pm2 save
 
             echo "✅ Deployment complete"
-          '
+          EOF
