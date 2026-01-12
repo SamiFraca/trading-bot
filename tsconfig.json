@@ -24,7 +24,8 @@
     "paths": {
       "@controllers/*": ["controllers/*"],
       "@services/*": ["services/*"],
-      "@interfaces/*": ["interfaces/*"]
+      "@interfaces/*": ["interfaces/*"],
+      "@modules/*": ["modules/*"]
     }
   }
 }
