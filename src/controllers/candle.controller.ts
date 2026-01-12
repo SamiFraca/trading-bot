@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
-import { CandleBuilderService } from '@services/candle-builder.service';
-import { Candle } from '@interfaces/candle.interface';
+import type { CandleBuilderService } from '@services/candle-builder.service';
+import type { Candle } from '@interfaces/candle.interface';
 
 type CandleResponse = {
   time: string;

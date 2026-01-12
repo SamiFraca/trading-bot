@@ -1,8 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import WebSocket from 'ws';
-import { CandleBuilderService } from '@services/candle-builder.service';
-import { Candle } from '@interfaces/candle.interface';
-import { BinanceWebSocketMessage } from '@interfaces/binance.interface';
+import type { CandleBuilderService } from '@services/candle-builder.service';
+import type { Candle } from '@interfaces/candle.interface';
+import type { BinanceWebSocketMessage } from '@interfaces/binance.interface';
 
 @Injectable()
 export class BinanceService {
