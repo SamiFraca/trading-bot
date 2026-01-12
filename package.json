@@ -9,6 +9,7 @@
     "build": "nest build",
     "format": "biome format --write src test",
     "lint": "biome lint --write src test",
+    "fix-lint": "pnpm exec biome lint --write --unsafe ./src",
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
