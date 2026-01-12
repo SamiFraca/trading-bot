@@ -1,14 +1,52 @@
 import { Candle } from '@interfaces/candle.interface';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { CandleRepository } from '../repositories/candle.repository';
 
 @Injectable()
-export class CandleBuilderService {
+export class CandleBuilderService implements OnModuleInit {
   private readonly logger = new Logger(CandleBuilderService.name);
   private candles: Candle[] = [];
   private readonly MAX_CANDLES = 200;
 
-  addCandle(candle: Candle): void {
-    // Check if this is an update to existing candle (same timestamp)
+  constructor(private readonly candleRepository: CandleRepository) {}
+
+  async onModuleInit() {
+    await this.loadCandlesFromDatabase();
+  }
+
+  private async loadCandlesFromDatabase(): Promise<void> {
+    try {
+      this.logger.log('Loading candles from database...');
+      const dbCandles = await this.candleRepository.getLatestCandles(this.MAX_CANDLES);
+      
+      // Convert database candles to interface format
+      this.candles = dbCandles.map(dbCandle => ({
+        timestamp: Number(dbCandle.timestamp),
+        open: Number(dbCandle.open),
+        high: Number(dbCandle.high),
+        low: Number(dbCandle.low),
+        close: Number(dbCandle.close),
+        volume: Number(dbCandle.volume),
+        isClosed: dbCandle.isClosed,
+        interval: dbCandle.interval || '15m',
+        symbol: dbCandle.symbol || 'BTCUSDT',
+      }));
+
+      this.logger.log(`Loaded ${this.candles.length} candles from database`);
+    } catch (error) {
+      this.logger.error('Failed to load candles from database', error);
+    }
+  }
+
+  async addCandle(candle: Candle): Promise<void> {
+    // Save to database first
+    try {
+      await this.candleRepository.saveCandle(candle);
+    } catch (error) {
+      this.logger.error('Failed to save candle to database', error);
+    }
+
+    // Update in-memory cache
     const existingIndex = this.candles.findIndex(
       (c) => c.timestamp === candle.timestamp,
     );
@@ -22,11 +60,11 @@ export class CandleBuilderService {
       this.candles.push(candle);
       this.logger.debug(`Added new candle at timestamp ${candle.timestamp}`);
 
-      // Maintain only last 200 candles
+      // Maintain only last 200 candles in memory
       if (this.candles.length > this.MAX_CANDLES) {
         const removed = this.candles.shift();
         this.logger.debug(
-          `Removed oldest candle at timestamp ${removed?.timestamp}`,
+          `Removed oldest candle from memory at timestamp ${removed?.timestamp}`,
         );
       }
     }
@@ -61,5 +99,20 @@ export class CandleBuilderService {
   // Get last N candles
   getLastNCandles(n: number): Candle[] {
     return this.candles.slice(-n);
+  }
+
+  // New method to get total candle count from database
+  async getTotalCandleCount(): Promise<number> {
+    return this.candleRepository.getCandleCount();
+  }
+
+  // New method to clean up old candles from database
+  async cleanupOldCandles(): Promise<void> {
+    try {
+      await this.candleRepository.deleteOldCandles(10000);
+      this.logger.log('Cleaned up old candles from database');
+    } catch (error) {
+      this.logger.error('Failed to cleanup old candles', error);
+    }
   }
 }

@@ -37,19 +37,40 @@ jobs:
             git fetch origin
             git reset --hard origin/master
 
-            # Remove old build
+            # Set up environment variables
+            echo "Creating .env file from environment variables..."
+            echo "DB_HOST=${{ secrets.DB_HOST }}" > .env
+            echo "DB_PORT=${{ secrets.DB_PORT }}" >> .env
+            echo "DB_USERNAME=${{ secrets.DB_USERNAME }}" >> .env
+            echo "DB_PASSWORD=${{ secrets.DB_PASSWORD }}" >> .env
+            echo "DB_NAME=${{ secrets.DB_NAME }}" >> .env
+            echo "NODE_ENV=production" >> .env
+            echo "PORT=3000" >> .env
+
+            echo "Remove old build"
             rm -rf dist
 
-            # Install dependencies
+            echo "📦 Installing dependencies"
             npm install
 
-            # Build NestJS app
+            echo "🏗️ Building app"
             npm run build
 
-            # Make sure main.ts listens on all interfaces
-            sed -i "s/app.listen(3000)/app.listen(3000, '0.0.0.0')/" src/main.ts || true
+            echo "🗄️ Checking PostgreSQL availability"
+            psql -h localhost -U ${{
+              secrets.DB_USERNAME
+            }} -d ${{
+              secrets.DB_NAME
+            }} -c "SELECT 1;" > /dev/null
 
-            # Restart PM2 or start if not running
+            echo "📜 Running DB migrations"
+            npm run migration:run || true
+
+            echo "♻️ Restarting PM2"
             pm2 delete trading-bot || true
             pm2 start dist/main.js --name trading-bot
+
+            pm2 save
+
+            echo "✅ Deployment complete"
           '
