@@ -1,107 +1,250 @@
-TESTING URL:https://trading-bot-3ofefa.fly.dev
+# Trading Bot
 
+A NestJS-based cryptocurrency trading bot that connects to Binance Futures Testnet for real-time market data analysis and trend detection.
 
+## 🚀 Features
 
+- **Real-time WebSocket Connection**: Connects to Binance Futures Testnet for live BTC/USDT data
+- **Candle Data Management**: Builds and maintains OHLCV candle data
+- **Technical Analysis**: Implements EMA (Exponential Moving Average) indicators
+- **Trend Detection**: Automated trend analysis using EMA crossover strategies
+- **REST API**: HTTP endpoints for accessing market data and trend information
+- **TypeScript**: Full TypeScript support with strict typing
 
+## 📋 Prerequisites
 
-<p align="center">
+- **Node.js**: v18+ (recommended v20+)
+- **pnpm**: Latest version (recommended package manager)
+- **Git**: For version control
 
+## 🛠️ Installation
 
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd trading-bot
+   ```
 
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+2. **Install dependencies**
+   ```bash
+   pnpm install
+   ```
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+3. **Environment Setup**
+   
+   The application runs on port 3000 by default. You can override this by setting the `PORT` environment variable:
+   ```bash
+   export PORT=8080  # or any other port
+   ```
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## 🏃‍♂️ Running the Application
 
-## Description
-
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
-
+### Development Mode
 ```bash
-$ pnpm install
+# Start with hot-reload
+pnpm run start:dev
+
+# Start with debugging
+pnpm run start:debug
 ```
 
-## Compile and run the project
-
+### Production Mode
 ```bash
-# development
-$ pnpm run start
+# Build the application
+pnpm run build
 
-# watch mode
-$ pnpm run start:dev
-
-# production mode
-$ pnpm run start:prod
+# Start production server
+pnpm run start:prod
 ```
 
-## Run tests
-
+### Testing
 ```bash
-# unit tests
-$ pnpm run test
+# Run unit tests
+pnpm run test
 
-# e2e tests
-$ pnpm run test:e2e
+# Run tests with coverage
+pnpm run test:cov
 
-# test coverage
-$ pnpm run test:cov
+# Run e2e tests
+pnpm run test:e2e
 ```
 
-## Deployment
+## 📡 API Endpoints
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+### Candles Data
+- `GET /candles` - Get all candle data
+  ```json
+  {
+    "total": 100,
+    "candles": [
+      {
+        "time": "2024-01-01T00:00:00.000Z",
+        "open": 42000.0,
+        "high": 42500.0,
+        "low": 41800.0,
+        "close": 42300.0,
+        "volume": 150.5,
+        "isClosed": true
+      }
+    ]
+  }
+  ```
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### Trend Analysis
+- `GET /trend` - Get current trend information
+  ```json
+  {
+    "trend": "BULLISH",
+    "ema200": 42150.5,
+    "currentPrice": 42300.0,
+    "isCloseAboveEMA": true,
+    "isEMARising": true
+  }
+  ```
 
-```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
+- `GET /trend/detect` - Simple trend detection
+  ```json
+  {
+    "trend": "BULLISH"
+  }
+  ```
+
+- `GET /trend/ema?period=50` - Get trend with custom EMA period
+  ```json
+  {
+    "trend": "BULLISH",
+    "ema": 42150.5,
+    "currentPrice": 42300.0,
+    "isCloseAboveEMA": true,
+    "isEMARising": true,
+    "emaPeriod": 50
+  }
+  ```
+
+## 🔧 Configuration
+
+### TypeScript Configuration
+- **Experimental Decorators**: Enabled for NestJS decorators
+- **Emit Decorator Metadata**: Enabled for dependency injection
+- **Target**: ES2023
+- **Module Resolution**: NodeNext
+
+### Biome Configuration
+- **Linting**: Enabled with recommended rules
+- **Formatting**: 2-space indentation, single quotes, trailing commas
+- **Parameter Decorators**: Enabled for NestJS compatibility
+
+### Git Hooks
+- **Husky**: Pre-commit hooks for code quality
+- **lint-staged**: Automatic formatting and linting on commit
+
+## 🏗️ Project Structure
+
+```
+src/
+├── controllers/          # API route handlers
+│   ├── app.controller.ts
+│   ├── candle.controller.ts
+│   └── trend.controller.ts
+├── services/            # Business logic
+│   ├── binance.service.ts
+│   ├── candle-builder.service.ts
+│   ├── ema.service.ts
+│   └── trend-detector.service.ts
+├── interfaces/          # TypeScript interfaces
+│   ├── binance.interface.ts
+│   └── candle.interface.ts
+├── app.module.ts        # NestJS module configuration
+└── main.ts             # Application entry point
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+## 📊 Technical Indicators
 
-## Resources
+### EMA (Exponential Moving Average)
+- **Default Period**: 200
+- **Customizable**: Any period via API endpoint
+- **Usage**: Trend detection and price analysis
 
-Check out a few resources that may come in handy when working with NestJS:
+### Trend Detection Logic
+- **BULLISH**: Price above EMA AND EMA is rising
+- **BEARISH**: Price below EMA AND EMA is falling
+- **NEUTRAL**: All other conditions
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+## 🔌 WebSocket Connection
 
-## Support
+The bot connects to Binance Futures Testnet WebSocket:
+- **Endpoint**: `wss://stream.binancefuture.com/ws`
+- **Symbol**: BTC/USDT
+- **Interval**: 15-minute candles
+- **Auto-reconnect**: Built-in reconnection logic
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+## 🐛 Troubleshooting
 
-## Stay in touch
+### Common Issues
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+1. **Port already in use**
+   ```bash
+   # Kill process on port 3000
+   npx kill-port 3000
+   
+   # Or use different port
+   PORT=8080 pnpm run start:dev
+   ```
 
-## License
+2. **WebSocket connection issues**
+   - Check internet connection
+   - Verify Binance Testnet availability
+   - Check firewall settings
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+3. **TypeScript compilation errors**
+   ```bash
+   # Clean build
+   rm -rf dist/
+   pnpm run build
+   ```
+
+4. **Linting errors**
+   ```bash
+   # Auto-fix linting issues
+   pnpm run fix-lint
+   
+   # Format code
+   pnpm run format
+   ```
+
+## 📝 Development Notes
+
+### Code Style
+- Uses Biome for consistent formatting
+- 2-space indentation
+- Single quotes for strings
+- Trailing commas required
+
+### Testing Strategy
+- Unit tests for services and controllers
+- E2E tests for API endpoints
+- Coverage reports available
+
+### Performance Considerations
+- WebSocket connection is established once and reused
+- Candle data is efficiently managed in memory
+- EMA calculations are optimized for real-time updates
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Run tests and linting
+5. Submit a pull request
+
+## 📄 License
+
+This project is unlicensed.
+
+## 🔗 Useful Links
+
+- [NestJS Documentation](https://docs.nestjs.com/)
+- [Binance Futures API](https://binance-docs.github.io/apidocs/futures/en/)
+- [TypeScript Handbook](https://www.typescriptlang.org/docs/)
+- [Biome Documentation](https://biomejs.dev/)
