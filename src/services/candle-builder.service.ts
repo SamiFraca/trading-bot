@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Candle } from './interfaces/candle.interface';
+import { Candle } from '@interfaces/candle.interface';
 
 @Injectable()
 export class CandleBuilderService {

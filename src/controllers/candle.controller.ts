@@ -1,5 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
-import { CandleBuilderService } from '../services/candle-builder.service';
+import { CandleBuilderService } from '@services/candle-builder.service';
 
 @Controller('candles')
 export class CandleController {

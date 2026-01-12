@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './controllers/app.controller';
-import { AppService } from './services/app.service';
-import { BinanceService } from './services/binance.service';
-import { CandleBuilderService } from './services/candle-builder.service';
-import { CandleController } from './controllers/candle.controller';
+import { AppController } from '@controllers/app.controller';
+import { AppService } from '@services/app.service';
+import { BinanceService } from '@services/binance.service';
+import { CandleBuilderService } from '@services/candle-builder.service';
+import { CandleController } from '@controllers/candle.controller';
 
 @Module({
   imports: [],
