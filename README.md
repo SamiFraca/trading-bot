@@ -30,11 +30,52 @@ A NestJS-based cryptocurrency trading bot that connects to Binance Futures Testn
    pnpm install
    ```
 
-3. **Environment Setup**
+3. **Database Setup**
    
-   The application runs on port 3000 by default. You can override this by setting the `PORT` environment variable:
+   **Option A: PostgreSQL (Recommended)**
    ```bash
-   export PORT=8080  # or any other port
+   # Install PostgreSQL
+   sudo apt-get install postgresql postgresql-contrib  # Ubuntu/Debian
+   # or
+   brew install postgresql  # macOS
+   
+   # Create database
+   sudo -u postgres createdb trading_bot
+   
+   # Create user (optional)
+   sudo -u postgres createuser --interactive
+   ```
+   
+   **Option B: AWS RDS (Production)**
+   - Create PostgreSQL instance in AWS RDS
+   - Note the endpoint, username, password, and database name
+   
+4. **Environment Setup**
+   
+   Copy the environment template and configure:
+   ```bash
+   cp .env.example .env
+   ```
+   
+   Edit `.env` with your database credentials:
+   ```bash
+   DB_HOST=localhost
+   DB_PORT=5432
+   DB_USERNAME=postgres
+   DB_PASSWORD=your_password_here
+   DB_NAME=trading_bot
+   NODE_ENV=development
+   PORT=3000
+   ```
+
+5. **Database Migration**
+   
+   The app will automatically create tables on first run (development mode). For production:
+   ```bash
+   # Set NODE_ENV=production in .env
+   # Manually run migration if needed
+   pnpm run build
+   node dist/main.js
    ```
 
 ## 🏃‍♂️ Running the Application
@@ -121,7 +162,41 @@ pnpm run test:e2e
   }
   ```
 
-## 🔧 Configuration
+## � Data Persistence
+
+### Database Integration
+The trading bot now uses PostgreSQL for persistent data storage, solving the data loss issue during redeployments:
+
+- **Automatic Loading**: On startup, the app loads the last 200 candles from the database
+- **Real-time Saving**: Each new/updated candle is immediately saved to the database
+- **Memory Efficiency**: Only recent candles are kept in memory for performance
+- **Historical Data**: All historical data is preserved in the database
+
+### Data Flow
+1. **WebSocket receives** new candle data from Binance
+2. **Candle is saved** to PostgreSQL database
+3. **In-memory cache** is updated with latest 200 candles
+4. **EMA calculations** use the cached data for performance
+5. **On redeployment**: Data is automatically restored from database
+
+### Database Schema
+```sql
+CREATE TABLE candles (
+  timestamp BIGINT PRIMARY KEY,
+  open DECIMAL(18,8),
+  high DECIMAL(18,8),
+  low DECIMAL(18,8),
+  close DECIMAL(18,8),
+  volume DECIMAL(18,8),
+  isClosed BOOLEAN DEFAULT FALSE,
+  interval VARCHAR(10) DEFAULT '15m',
+  symbol VARCHAR(20) DEFAULT 'BTCUSDT',
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+## �🔧 Configuration
 
 ### TypeScript Configuration
 - **Experimental Decorators**: Enabled for NestJS decorators
