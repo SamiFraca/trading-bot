@@ -1,0 +1,33 @@
+#!/bin/sh
+set -e
+
+echo "Running pre-push hook..."
+
+# Get the current branch
+BRANCH=$(git symbolic-ref --short HEAD)
+REMOTE="origin/$BRANCH"
+
+# Get the list of modified files compared to remote
+MODIFIED_FILES=$(git diff --name-only $REMOTE HEAD 2>/dev/null || echo "")
+
+if [ -z "$MODIFIED_FILES" ]; then
+    echo "No files modified compared to remote, skipping checks"
+    exit 0
+fi
+
+echo "Modified files:"
+echo "$MODIFIED_FILES"
+
+# Filter TypeScript files
+TS_FILES=$(echo "$MODIFIED_FILES" | grep '\.ts$' || echo "")
+
+if [ -z "$TS_FILES" ]; then
+    echo "No TypeScript files modified, skipping linting"
+    exit 0
+fi
+
+echo "Running Biome lint and format on modified files..."
+echo "$TS_FILES" | xargs pnpm biome lint --write
+echo "$TS_FILES" | xargs pnpm biome format --write
+
+echo "Pre-push checks passed!"
