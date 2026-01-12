@@ -1,4 +1,4 @@
-import  { BinanceWebSocketMessage } from '@interfaces/binance.interface';
+import { BinanceWebSocketMessage } from '@interfaces/binance.interface';
 import { Candle } from '@interfaces/candle.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { CandleBuilderService } from '@services/candle-builder.service';
