@@ -44,7 +44,7 @@ jobs:
             git reset --hard origin/master
 
             echo "📝 Writing .env"
-            cat > .env << ENV
+            cat > .env <<ENV
             DB_HOST=${DB_HOST}
             DB_PORT=${DB_PORT}
             DB_USERNAME=${DB_USERNAME}
