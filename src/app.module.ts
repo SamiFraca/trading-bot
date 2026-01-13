@@ -22,7 +22,12 @@ import { TrendDetectorService } from './services/trend-detector.service';
     TypeOrmModule.forRoot(databaseConfig),
     TypeOrmModule.forFeature([Candle]),
   ],
-  controllers: [AppController, CandleController, SwingController, TrendController],
+  controllers: [
+    AppController,
+    CandleController,
+    SwingController,
+    TrendController,
+  ],
   providers: [
     AppService,
     BinanceService,
