@@ -1,4 +1,5 @@
 import { Controller, Get, Query } from '@nestjs/common';
+import { MarketStateService } from '../services/market-state.service';
 import { SignalEmitterService } from '../services/signal-emitter.service';
 import { TrendDetectorService } from '../services/trend-detector.service';
 
@@ -6,6 +7,7 @@ import { TrendDetectorService } from '../services/trend-detector.service';
 export class TrendController {
   constructor(
     private readonly trendDetectorService: TrendDetectorService,
+    private readonly marketStateService: MarketStateService,
     private readonly signalEmitterService: SignalEmitterService,
   ) {}
 
@@ -34,5 +36,10 @@ export class TrendController {
   async getSignals() {
     const signals = await this.signalEmitterService.getSignals();
     return { total: signals.length, signals };
+  }
+
+  @Get('state')
+  getMarketState() {
+    return this.marketStateService.getStateInfo();
   }
 }
