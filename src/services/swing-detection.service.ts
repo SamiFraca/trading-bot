@@ -17,14 +17,14 @@ export class SwingDetectionService {
    */
   detectSwingPoints(candles: Candle[]): SwingPoint[] {
     const swingPoints: SwingPoint[] = [];
-    
+
     if (candles.length < 5) {
       return swingPoints; // Need at least 5 candles for fractal detection (2 before, current, 2 after)
     }
 
     for (let i = 2; i < candles.length - 2; i++) {
       const currentCandle = candles[i];
-    //   console.log('Full candle object:', currentCandle); // Debug: See the entire candle object
+      //   console.log('Full candle object:', currentCandle); // Debug: See the entire candle object
       const prev1 = candles[i - 1];
       const prev2 = candles[i - 2];
       const next1 = candles[i + 1];
@@ -32,13 +32,11 @@ export class SwingDetectionService {
       const ts = new Date(Number(currentCandle.timestamp)).toLocaleString();
       // Check for Swing High
       if (this.isSwingHigh(currentCandle, prev1, prev2, next1, next2)) {
-
-        
         swingPoints.push({
           price: currentCandle.high,
           timestamp: ts,
           type: 'HIGH',
-          candleIndex: i
+          candleIndex: i,
         });
       }
 
@@ -48,7 +46,7 @@ export class SwingDetectionService {
           price: currentCandle.low,
           timestamp: ts,
           type: 'LOW',
-          candleIndex: i
+          candleIndex: i,
         });
       }
     }
@@ -64,7 +62,7 @@ export class SwingDetectionService {
     prev1: Candle,
     prev2: Candle,
     next1: Candle,
-    next2: Candle
+    next2: Candle,
   ): boolean {
     return (
       current.high > prev1.high &&
@@ -82,7 +80,7 @@ export class SwingDetectionService {
     prev1: Candle,
     prev2: Candle,
     next1: Candle,
-    next2: Candle
+    next2: Candle,
   ): boolean {
     return (
       current.low < prev1.low &&
@@ -95,7 +93,10 @@ export class SwingDetectionService {
   /**
    * Get the most recent swing points (last N points)
    */
-  getRecentSwingPoints(swingPoints: SwingPoint[], count: number = 10): SwingPoint[] {
+  getRecentSwingPoints(
+    swingPoints: SwingPoint[],
+    count: number = 10,
+  ): SwingPoint[] {
     return swingPoints.slice(-count);
   }
 
@@ -103,7 +104,7 @@ export class SwingDetectionService {
    * Get the most recent swing high
    */
   getLastSwingHigh(swingPoints: SwingPoint[]): SwingPoint | null {
-    const highs = swingPoints.filter(point => point.type === 'HIGH');
+    const highs = swingPoints.filter((point) => point.type === 'HIGH');
     return highs.length > 0 ? highs[highs.length - 1] : null;
   }
 
@@ -111,7 +112,7 @@ export class SwingDetectionService {
    * Get the most recent swing low
    */
   getLastSwingLow(swingPoints: SwingPoint[]): SwingPoint | null {
-    const lows = swingPoints.filter(point => point.type === 'LOW');
+    const lows = swingPoints.filter((point) => point.type === 'LOW');
     return lows.length > 0 ? lows[lows.length - 1] : null;
   }
 
@@ -137,10 +138,10 @@ export class SwingDetectionService {
   getSwingPointsInPriceRange(
     swingPoints: SwingPoint[],
     minPrice: number,
-    maxPrice: number
+    maxPrice: number,
   ): SwingPoint[] {
     return swingPoints.filter(
-      point => point.price >= minPrice && point.price <= maxPrice
+      (point) => point.price >= minPrice && point.price <= maxPrice,
     );
   }
 
@@ -149,7 +150,7 @@ export class SwingDetectionService {
    */
   getDistanceToNearestSwingPoint(
     price: number,
-    swingPoints: SwingPoint[]
+    swingPoints: SwingPoint[],
   ): { distance: number; point: SwingPoint | null } {
     if (swingPoints.length === 0) {
       return { distance: 0, point: null };

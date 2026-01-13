@@ -27,7 +27,12 @@ import { ConfigModule } from '@nestjs/config';
     TypeOrmModule.forRoot(databaseConfig),
     TypeOrmModule.forFeature([Candle]),
   ],
-  controllers: [AppController, CandleController, SwingController, TrendController],
+  controllers: [
+    AppController,
+    CandleController,
+    SwingController,
+    TrendController,
+  ],
   providers: [
     AppService,
     BinanceService,
