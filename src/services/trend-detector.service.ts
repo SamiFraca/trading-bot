@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { CandleBuilderService } from './candle-builder.service';
 import { EmaService } from './ema.service';
+import { MarketStateService } from './market-state.service';
 import { SignalEmitterService } from './signal-emitter.service';
 
 export type Trend = 'BULLISH' | 'BEARISH' | 'NEUTRAL';
@@ -14,6 +15,7 @@ export class TrendDetectorService {
   constructor(
     private readonly candleBuilderService: CandleBuilderService,
     private readonly emaService: EmaService,
+    private readonly marketStateService: MarketStateService,
     private readonly signalEmitterService: SignalEmitterService,
   ) {}
 
@@ -68,6 +70,9 @@ export class TrendDetectorService {
     const candles = this.candleBuilderService.getCandles();
     const currentPrice =
       candles.length > 0 ? candles[candles.length - 1].close : 0;
+
+    // Update market state
+    this.marketStateService.updateState(candles);
 
     if (trend !== 'NEUTRAL') {
       this.logger.log(`[BTCUSDT][15m] Trend: ${trend}`);
