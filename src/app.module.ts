@@ -20,7 +20,7 @@ import { ConfigModule } from '@nestjs/config';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: '.env',
+      envFilePath: '/home/deploy/trading-bot/.env',
     }),
     TypeOrmModule.forRoot(databaseConfig),
     TypeOrmModule.forFeature([Candle]),
