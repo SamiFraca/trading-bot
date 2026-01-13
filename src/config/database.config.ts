@@ -10,7 +10,8 @@ export const databaseConfig: TypeOrmModuleOptions = {
   database: process.env.DB_NAME,
   entities: [Candle],
   synchronize: process.env.NODE_ENV !== 'production', // Auto-sync in development
-  logging: process.env.NODE_ENV === 'development',
+  //Activate to log postgre queries
+  logging: false,
   ssl:
     process.env.NODE_ENV === 'production'
       ? { rejectUnauthorized: false }
