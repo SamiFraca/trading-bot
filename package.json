@@ -28,6 +28,7 @@
     "@nestjs/platform-express": "^11.0.1",
     "@nestjs/typeorm": "^11.0.0",
     "@types/ws": "^8.18.1",
+    "dotenv": "^16.4.5",
     "pg": "^8.16.3",
     "typeorm": "^0.3.28",
     "ws": "^8.19.0"
