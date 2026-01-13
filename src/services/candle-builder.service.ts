@@ -6,7 +6,7 @@ import { CandleRepository } from '../repositories/candle.repository';
 export class CandleBuilderService implements OnModuleInit {
   private readonly logger = new Logger(CandleBuilderService.name);
   private candles: Candle[] = [];
-  private readonly MAX_CANDLES = 200;
+  private readonly MAX_CANDLES = 250;
 
   constructor(private readonly candleRepository: CandleRepository) {}
 
@@ -58,7 +58,7 @@ export class CandleBuilderService implements OnModuleInit {
     if (existingIndex !== -1) {
       // Update existing candle
       this.candles[existingIndex] = candle;
-      this.logger.debug(`Updated candle at timestamp ${candle.timestamp}`);
+      // this.logger.debug(`Updated candle at timestamp ${candle.timestamp}`);
     } else {
       // Add new candle
       this.candles.push(candle);

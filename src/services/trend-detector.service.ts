@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { CandleBuilderService } from './candle-builder.service';
 import { EmaService } from './ema.service';
+import { SignalEmitterService } from './signal-emitter.service';
 
 export type Trend = 'BULLISH' | 'BEARISH' | 'NEUTRAL';
 
@@ -8,10 +9,12 @@ export type Trend = 'BULLISH' | 'BEARISH' | 'NEUTRAL';
 export class TrendDetectorService {
   private readonly logger = new Logger(TrendDetectorService.name);
   private readonly EMA_PERIOD = 200;
+  private previousTrend: Trend | null = null;
 
   constructor(
     private readonly candleBuilderService: CandleBuilderService,
     private readonly emaService: EmaService,
+    private readonly signalEmitterService: SignalEmitterService,
   ) {}
 
   detectTrend(): Trend {
@@ -31,13 +34,24 @@ export class TrendDetectorService {
       this.EMA_PERIOD,
     );
 
-    if (!ema200 || ema200Values.length < 2) {
-      this.logger.warn('Unable to calculate EMA200');
+    if (!ema200) {
       return 'NEUTRAL';
     }
 
-    const isEMARising = this.emaService.isEMARising(ema200Values);
+    // For trend detection, we can work with just 1 EMA value (the SMA)
+    // But we need at least 2 to check if it's rising
+    const isEMARising =
+      ema200Values.length >= 2
+        ? this.emaService.isEMARising(ema200Values)
+        : false; // Can't determine if rising with only 1 value
     const isCloseAboveEMA = latestCandle.close > ema200;
+
+    // Log detailed trend information
+    this.logger.log(
+      `Price: ${latestCandle.close.toFixed(2)} | EMA200: ${ema200.toFixed(2)} | ` +
+        `Above EMA: ${isCloseAboveEMA} | EMA Rising: ${isEMARising} | ` +
+        `EMA Values: ${ema200Values.length}`,
+    );
 
     // Trend detection logic
     if (isCloseAboveEMA && isEMARising) {
@@ -51,9 +65,17 @@ export class TrendDetectorService {
 
   logTrend(): void {
     const trend = this.detectTrend();
+    const candles = this.candleBuilderService.getCandles();
+    const currentPrice = candles.length > 0 ? candles[candles.length - 1].close : 0;
 
     if (trend !== 'NEUTRAL') {
       this.logger.log(`[BTCUSDT][15m] Trend: ${trend}`);
+    }
+
+    // Emit signal if trend has changed
+    if (trend !== this.previousTrend) {
+      this.previousTrend = trend;
+      this.signalEmitterService.emitSignal(trend, currentPrice);
     }
   }
 

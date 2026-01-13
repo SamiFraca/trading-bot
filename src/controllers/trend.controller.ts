@@ -1,9 +1,13 @@
 import { Controller, Get, Query } from '@nestjs/common';
+import { SignalEmitterService } from '../services/signal-emitter.service';
 import { TrendDetectorService } from '../services/trend-detector.service';
 
 @Controller('trend')
 export class TrendController {
-  constructor(private readonly trendDetectorService: TrendDetectorService) {}
+  constructor(
+    private readonly trendDetectorService: TrendDetectorService,
+    private readonly signalEmitterService: SignalEmitterService,
+  ) {}
 
   @Get()
   getTrend() {
@@ -24,5 +28,11 @@ export class TrendController {
     }
 
     return this.trendDetectorService.getTrendWithCustomEMA(periodNum);
+  }
+
+  @Get('signals')
+  async getSignals() {
+    const signals = await this.signalEmitterService.getSignals();
+    return { total: signals.length, signals };
   }
 }

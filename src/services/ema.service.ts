@@ -50,21 +50,20 @@ export class EmaService {
 
     const emaValues: number[] = [];
     const multiplier = 2 / (period + 1);
+    const closePrices = candles.map((c) => c.close);
 
     // Calculate SMA for the first EMA value
-    let sum = 0;
+    let ema = 0;
     for (let i = 0; i < period; i++) {
-      sum += candles[i].close;
+      ema += closePrices[i];
     }
-    const sma = sum / period;
-    emaValues.push(sma);
+    ema /= period;
+    emaValues.push(ema);
 
     // Calculate EMA for remaining candles
-    for (let i = period; i < candles.length; i++) {
-      const currentEMA =
-        (candles[i].close - emaValues[emaValues.length - 1]) * multiplier +
-        emaValues[emaValues.length - 1];
-      emaValues.push(currentEMA);
+    for (let i = period; i < closePrices.length; i++) {
+      ema = closePrices[i] * multiplier + ema * (1 - multiplier);
+      emaValues.push(ema);
     }
 
     return emaValues;

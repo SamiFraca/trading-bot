@@ -4,6 +4,7 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { BinanceHistoryService } from '@services/binance-history.service';
 import { CandleBuilderService } from '@services/candle-builder.service';
 import { EmaService } from '@services/ema.service';
+import { TrendDetectorService } from '@services/trend-detector.service';
 import WebSocket from 'ws';
 
 @Injectable()
@@ -14,9 +15,9 @@ export class BinanceService implements OnModuleInit {
     'wss://stream.binancefuture.com/ws';
 
   constructor(
-    private readonly candleBuilderService: CandleBuilderService,
-    private readonly emaService: EmaService,
+    private readonly candleBuilderService: CandleBuilderService,readonly _emaService: EmaService,
     private readonly binanceHistoryService: BinanceHistoryService,
+    private readonly trendDetectorService: TrendDetectorService,
   ) {}
 
   async onModuleInit() {
@@ -99,22 +100,25 @@ export class BinanceService implements OnModuleInit {
     this.candleBuilderService.addCandle(candle);
 
     // Get all candles for EMA calculation
-    const allCandles = this.candleBuilderService.getCandles();
+    // const allCandles = this.candleBuilderService.getCandles();
 
     // Calculate EMAs
-    const ema20 = this.emaService.calculateEMA(allCandles, 20);
-    const ema50 = this.emaService.calculateEMA(allCandles, 50);
-    const ema200 = this.emaService.calculateEMA(allCandles, 200);
+    // const ema20 = this.emaService.calculateEMA(allCandles, 20);
+    // const ema50 = this.emaService.calculateEMA(allCandles, 50);
+    // const ema200 = this.emaService.calculateEMA(allCandles, 200);
 
     //Log core candle data
     // `📊 Candle | Time: ${new Date(k.t).toLocaleString()} | ` +
     // `Open: ${k.o} | High: ${k.h} | Low: ${k.l} | Close: ${k.c}`,
 
     // Log candle data with EMAs
-    this.logger.log(
-      `📊 Price: ${k.c} | EMA20: ${ema20?.toFixed(2) || 'N/A'} | ` +
-        `EMA50: ${ema50?.toFixed(2) || 'N/A'} | EMA200: ${ema200?.toFixed(2) || 'N/A'}`,
-    );
+    // this.logger.log(
+    //   `📊 Price: ${k.c} | EMA20: ${ema20?.toFixed(2) || 'N/A'} | ` +
+    //     `EMA50: ${ema50?.toFixed(2) || 'N/A'} | EMA200: ${ema200?.toFixed(2) || 'N/A'}`,
+    // );
+
+    // Check trend and emit signals
+    this.trendDetectorService.logTrend();
 
     if (k.x) {
       this.logger.log('🎉 CLOSED 15m candle confirmed');

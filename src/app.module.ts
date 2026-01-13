@@ -11,6 +11,7 @@ import { BinanceService } from './services/binance.service';
 import { BinanceHistoryService } from './services/binance-history.service';
 import { CandleBuilderService } from './services/candle-builder.service';
 import { EmaService } from './services/ema.service';
+import { SignalEmitterService } from './services/signal-emitter.service';
 import { TrendDetectorService } from './services/trend-detector.service';
 
 @Module({
@@ -25,6 +26,7 @@ import { TrendDetectorService } from './services/trend-detector.service';
     BinanceHistoryService,
     CandleBuilderService,
     EmaService,
+    SignalEmitterService,
     TrendDetectorService,
     CandleRepository,
   ],
