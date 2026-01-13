@@ -1,12 +1,13 @@
 import { BinanceWebSocketMessage } from '@interfaces/binance.interface';
 import { Candle } from '@interfaces/candle.interface';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { BinanceHistoryService } from '@services/binance-history.service';
 import { CandleBuilderService } from '@services/candle-builder.service';
 import { EmaService } from '@services/ema.service';
 import WebSocket from 'ws';
 
 @Injectable()
-export class BinanceService {
+export class BinanceService implements OnModuleInit {
   private readonly logger = new Logger(BinanceService.name);
   private ws: WebSocket;
   private readonly BINANCE_FUTURES_TESTNET_WS =
@@ -15,7 +16,12 @@ export class BinanceService {
   constructor(
     private readonly candleBuilderService: CandleBuilderService,
     private readonly emaService: EmaService,
-  ) {
+    private readonly binanceHistoryService: BinanceHistoryService,
+  ) {}
+
+  async onModuleInit() {
+    this.logger.log('Initializing BinanceService...');
+    await this.binanceHistoryService.fillGaps();
     this.connect();
   }
 
@@ -100,7 +106,7 @@ export class BinanceService {
     const ema50 = this.emaService.calculateEMA(allCandles, 50);
     const ema200 = this.emaService.calculateEMA(allCandles, 200);
 
-    //Log core candle data      
+    //Log core candle data
     // `📊 Candle | Time: ${new Date(k.t).toLocaleString()} | ` +
     // `Open: ${k.o} | High: ${k.h} | Low: ${k.l} | Close: ${k.c}`,
 
@@ -115,4 +121,3 @@ export class BinanceService {
     }
   }
 }
-

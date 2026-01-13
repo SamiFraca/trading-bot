@@ -11,6 +11,8 @@ export class CandleBuilderService implements OnModuleInit {
   constructor(private readonly candleRepository: CandleRepository) {}
 
   async onModuleInit() {
+    // Wait a moment for BinanceHistoryService to fill gaps first
+    await new Promise((resolve) => setTimeout(resolve, 1000));
     await this.loadCandlesFromDatabase();
   }
 
