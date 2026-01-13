@@ -3,11 +3,12 @@ name: Deploy Trading Bot
 on:
   push:
     branches:
-      - master
+      - main
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v3
 
@@ -17,36 +18,21 @@ jobs:
           ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
 
       - name: Deploy to EC2
-        env:
-          DB_HOST: ${{ secrets.DB_HOST }}
-          DB_PORT: ${{ secrets.DB_PORT }}
-          DB_USERNAME: ${{ secrets.DB_USERNAME }}
-          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
-          DB_NAME: ${{ secrets.DB_NAME }}
         run: |
-          ssh -o StrictHostKeyChecking=no deploy@13.61.150.158 <<'EOF'
+          ssh -o StrictHostKeyChecking=no deploy@13.61.150.158 <<EOF
             set -e
 
-            mkdir -p ~/trading-bot
             cd ~/trading-bot
 
             ssh-keyscan github.com >> ~/.ssh/known_hosts
 
-            if [ ! -d ".git" ]; then
-              git init
-              git remote add origin git@github.com:SamiFraca/trading-bot.git
-            fi
-
             git fetch origin
-            git reset --hard origin/master
-
-            rm -rf dist
+            git reset --hard origin/main
 
             npm install
             npm run build
 
-            pm2 delete trading-bot || true
-            pm2 start dist/main.js --name trading-bot
+            pm2 restart trading-bot
             pm2 save
 
             echo "✅ Deployment complete"
