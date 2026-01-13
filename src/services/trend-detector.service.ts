@@ -66,7 +66,8 @@ export class TrendDetectorService {
   logTrend(): void {
     const trend = this.detectTrend();
     const candles = this.candleBuilderService.getCandles();
-    const currentPrice = candles.length > 0 ? candles[candles.length - 1].close : 0;
+    const currentPrice =
+      candles.length > 0 ? candles[candles.length - 1].close : 0;
 
     if (trend !== 'NEUTRAL') {
       this.logger.log(`[BTCUSDT][15m] Trend: ${trend}`);

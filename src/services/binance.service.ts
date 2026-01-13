@@ -15,7 +15,8 @@ export class BinanceService implements OnModuleInit {
     'wss://stream.binancefuture.com/ws';
 
   constructor(
-    private readonly candleBuilderService: CandleBuilderService,readonly _emaService: EmaService,
+    private readonly candleBuilderService: CandleBuilderService,
+    readonly _emaService: EmaService,
     private readonly binanceHistoryService: BinanceHistoryService,
     private readonly trendDetectorService: TrendDetectorService,
   ) {}

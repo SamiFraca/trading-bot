@@ -12,10 +12,7 @@ export interface TrendSignal {
 @Injectable()
 export class SignalEmitterService {
   private readonly logger = new Logger(SignalEmitterService.name);
-  private readonly signalsFilePath = path.join(
-    process.cwd(),
-    'signals.json',
-  );
+  private readonly signalsFilePath = path.join(process.cwd(), 'signals.json');
   private previousTrend: string | null = null;
 
   async emitSignal(trend: string, price: number): Promise<void> {
