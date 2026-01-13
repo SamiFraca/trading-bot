@@ -33,7 +33,7 @@ jobs:
             npm run build
 
             pm2 delete trading-bot || true
-            pm2 start ./src/config/ecosystem.config.js
+            pm2 start ./src/config/ecosystem.config.js --cwd /home/deploy/trading-bot --update-env
             pm2 save
 
             echo "✅ Deployment complete"
