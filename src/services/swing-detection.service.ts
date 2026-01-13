@@ -23,7 +23,9 @@ export class SwingDetectionService {
     }
 
     // Sort candles by timestamp descending (newest first) for swing detection
-    const sortedCandles = [...candles].sort((a, b) => b.timestamp - a.timestamp);
+    const sortedCandles = [...candles].sort(
+      (a, b) => b.timestamp - a.timestamp,
+    );
 
     for (let i = 2; i < sortedCandles.length - 2; i++) {
       const currentCandle = sortedCandles[i];
