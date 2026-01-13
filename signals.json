@@ -88,5 +88,11 @@
     "date": "1/13/2026, 2:57:18 PM",
     "trend": "BULLISH",
     "price": 92022.3
+  },
+  {
+    "event": "TREND_CHANGE",
+    "date": "13/1/2026, 23:20:17",
+    "trend": "BEARISH",
+    "price": 90629.5
   }
 ]

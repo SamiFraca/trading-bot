@@ -22,13 +22,16 @@ export class SwingDetectionService {
       return swingPoints; // Need at least 5 candles for fractal detection (2 before, current, 2 after)
     }
 
-    for (let i = 2; i < candles.length - 2; i++) {
-      const currentCandle = candles[i];
+    // Sort candles by timestamp descending (newest first) for swing detection
+    const sortedCandles = [...candles].sort((a, b) => b.timestamp - a.timestamp);
+
+    for (let i = 2; i < sortedCandles.length - 2; i++) {
+      const currentCandle = sortedCandles[i];
       //   console.log('Full candle object:', currentCandle); // Debug: See the entire candle object
-      const prev1 = candles[i - 1];
-      const prev2 = candles[i - 2];
-      const next1 = candles[i + 1];
-      const next2 = candles[i + 2];
+      const prev1 = sortedCandles[i - 1];
+      const prev2 = sortedCandles[i - 2];
+      const next1 = sortedCandles[i + 1];
+      const next2 = sortedCandles[i + 2];
       const ts = new Date(Number(currentCandle.timestamp)).toLocaleString();
       // Check for Swing High
       if (this.isSwingHigh(currentCandle, prev1, prev2, next1, next2)) {
@@ -36,7 +39,7 @@ export class SwingDetectionService {
           price: currentCandle.high,
           timestamp: ts,
           type: 'HIGH',
-          candleIndex: i,
+          candleIndex: i, // Use the actual index in the sorted array
         });
       }
 
@@ -46,7 +49,7 @@ export class SwingDetectionService {
           price: currentCandle.low,
           timestamp: ts,
           type: 'LOW',
-          candleIndex: i,
+          candleIndex: i, // Use the actual index in the sorted array
         });
       }
     }
