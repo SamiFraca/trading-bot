@@ -24,13 +24,8 @@ jobs:
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           DB_NAME: ${{ secrets.DB_NAME }}
         run: |
-          ssh -o StrictHostKeyChecking=no deploy@13.61.150.158 <<EOF
+          ssh -o StrictHostKeyChecking=no deploy@13.61.150.158 <<'EOF'
             set -e
-            export DB_HOST="${DB_HOST}"
-            export DB_PORT="${DB_PORT}"
-            export DB_USERNAME="${DB_USERNAME}"
-            export DB_PASSWORD="${DB_PASSWORD}"
-            export DB_NAME="${DB_NAME}"
 
             mkdir -p ~/trading-bot
             cd ~/trading-bot
@@ -44,14 +39,6 @@ jobs:
 
             git fetch origin
             git reset --hard origin/master
-
-            echo "📝 Writing .env"
-            printf "DB_HOST=%s\nDB_PORT=%s\nDB_USERNAME=%s\nDB_PASSWORD=%s\nDB_NAME=%s\nNODE_ENV=production\nPORT=3000\n" \
-              "$DB_HOST" \
-              "$DB_PORT" \
-              "$DB_USERNAME" \
-              "$DB_PASSWORD" \
-              "$DB_NAME" > .env
 
             rm -rf dist
 
