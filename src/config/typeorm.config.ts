@@ -13,7 +13,7 @@ const AppDataSource = new DataSource({
   username: configService.get<string>('DB_USERNAME'),
   password: configService.get<string>('DB_PASSWORD'),
   database: configService.get<string>('DB_NAME'),
-  synchronize: false,
+  synchronize: true,
   entities: ['src/entities/*.entity.ts'],
   migrations: ['src/database/migrations/*.ts'],
   migrationsRun: false,
