@@ -15,8 +15,7 @@ export class BinanceService implements OnModuleInit {
     'wss://stream.binancefuture.com/ws';
 
   constructor(
-    private readonly candleBuilderService: CandleBuilderService,
-    private readonly emaService: EmaService,
+    private readonly candleBuilderService: CandleBuilderService,readonly _emaService: EmaService,
     private readonly binanceHistoryService: BinanceHistoryService,
     private readonly trendDetectorService: TrendDetectorService,
   ) {}
@@ -101,12 +100,12 @@ export class BinanceService implements OnModuleInit {
     this.candleBuilderService.addCandle(candle);
 
     // Get all candles for EMA calculation
-    const allCandles = this.candleBuilderService.getCandles();
+    // const allCandles = this.candleBuilderService.getCandles();
 
     // Calculate EMAs
-    const ema20 = this.emaService.calculateEMA(allCandles, 20);
-    const ema50 = this.emaService.calculateEMA(allCandles, 50);
-    const ema200 = this.emaService.calculateEMA(allCandles, 200);
+    // const ema20 = this.emaService.calculateEMA(allCandles, 20);
+    // const ema50 = this.emaService.calculateEMA(allCandles, 50);
+    // const ema200 = this.emaService.calculateEMA(allCandles, 200);
 
     //Log core candle data
     // `📊 Candle | Time: ${new Date(k.t).toLocaleString()} | ` +
