@@ -1,3 +1,6 @@
+PUBLIC HTTP URL
+http://13.61.150.158:3000/
+
 # Local Development Setup
 
 ## Prerequisites

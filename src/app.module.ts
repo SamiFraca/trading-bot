@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { databaseConfig } from './config/database.config';
 import { AppController } from './controllers/app.controller';
 import { CandleController } from './controllers/candle.controller';
+import { SwingController } from './controllers/swing.controller';
 import { TrendController } from './controllers/trend.controller';
 import { Candle } from './entities/candle.entity';
 import { CandleRepository } from './repositories/candle.repository';
@@ -13,6 +14,7 @@ import { CandleBuilderService } from './services/candle-builder.service';
 import { EmaService } from './services/ema.service';
 import { MarketStateService } from './services/market-state.service';
 import { SignalEmitterService } from './services/signal-emitter.service';
+import { SwingDetectionService } from './services/swing-detection.service';
 import { TrendDetectorService } from './services/trend-detector.service';
 import { ConfigModule } from '@nestjs/config';
 
@@ -25,7 +27,7 @@ import { ConfigModule } from '@nestjs/config';
     TypeOrmModule.forRoot(databaseConfig),
     TypeOrmModule.forFeature([Candle]),
   ],
-  controllers: [AppController, CandleController, TrendController],
+  controllers: [AppController, CandleController, SwingController, TrendController],
   providers: [
     AppService,
     BinanceService,
@@ -34,6 +36,7 @@ import { ConfigModule } from '@nestjs/config';
     EmaService,
     MarketStateService,
     SignalEmitterService,
+    SwingDetectionService,
     TrendDetectorService,
     CandleRepository,
   ],

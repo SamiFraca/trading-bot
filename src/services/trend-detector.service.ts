@@ -49,11 +49,11 @@ export class TrendDetectorService {
     const isCloseAboveEMA = latestCandle.close > ema200;
 
     // Log detailed trend information
-    this.logger.log(
-      `Price: ${latestCandle.close.toFixed(2)} | EMA200: ${ema200.toFixed(2)} | ` +
-        `Above EMA: ${isCloseAboveEMA} | EMA Rising: ${isEMARising} | ` +
-        `EMA Values: ${ema200Values.length}`,
-    );
+    // this.logger.log(
+    //   `Price: ${latestCandle.close.toFixed(2)} | EMA200: ${ema200.toFixed(2)} | ` +
+    //     `Above EMA: ${isCloseAboveEMA} | EMA Rising: ${isEMARising} | ` +
+    //     `EMA Values: ${ema200Values.length}`,
+    // );
 
     // Trend detection logic
     if (isCloseAboveEMA && isEMARising) {
@@ -74,9 +74,9 @@ export class TrendDetectorService {
     // Update market state
     this.marketStateService.updateState(candles);
 
-    if (trend !== 'NEUTRAL') {
-      this.logger.log(`[BTCUSDT][15m] Trend: ${trend}`);
-    }
+    // if (trend !== 'NEUTRAL') {
+    //   this.logger.log(`[BTCUSDT][15m] Trend: ${trend}`);
+    // }
 
     // Emit signal if trend has changed
     if (trend !== this.previousTrend) {
