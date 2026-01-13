@@ -14,7 +14,6 @@ export class SwingController {
     const candles = await this.candleRepository.getLatestCandles(
       limit ? parseInt(limit, 10) : 500,
     );
-    console.log('Candles:', candles);
     const swingPoints = this.swingDetectionService.detectSwingPoints(candles);
     // console.log('Swing points:', swingPoints);
 
