@@ -44,14 +44,14 @@ DB_HOST=localhost
 DB_PORT=5432
 DB_USERNAME=trading_bot
 DB_PASSWORD=trading_bot_password
-DB_NAME=trading_bot_db
+DB_NAME=trading_bot
 ```
 
 ## Useful Commands
 
 ### View Database
 ```bash
-docker exec -it trdn-bt-postgres psql -U trading_bot -d trading_bot_db
+docker exec -it trdn-bt-postgres psql -U trading_bot -d trading_bot
 ```
 
 ### Stop PostgreSQL

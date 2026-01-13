@@ -4,6 +4,7 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { BinanceHistoryService } from '@services/binance-history.service';
 import { CandleBuilderService } from '@services/candle-builder.service';
 import { EmaService } from '@services/ema.service';
+import { TrendDetectorService } from '@services/trend-detector.service';
 import WebSocket from 'ws';
 
 @Injectable()
@@ -17,6 +18,7 @@ export class BinanceService implements OnModuleInit {
     private readonly candleBuilderService: CandleBuilderService,
     private readonly emaService: EmaService,
     private readonly binanceHistoryService: BinanceHistoryService,
+    private readonly trendDetectorService: TrendDetectorService,
   ) {}
 
   async onModuleInit() {
@@ -111,10 +113,13 @@ export class BinanceService implements OnModuleInit {
     // `Open: ${k.o} | High: ${k.h} | Low: ${k.l} | Close: ${k.c}`,
 
     // Log candle data with EMAs
-    this.logger.log(
-      `📊 Price: ${k.c} | EMA20: ${ema20?.toFixed(2) || 'N/A'} | ` +
-        `EMA50: ${ema50?.toFixed(2) || 'N/A'} | EMA200: ${ema200?.toFixed(2) || 'N/A'}`,
-    );
+    // this.logger.log(
+    //   `📊 Price: ${k.c} | EMA20: ${ema20?.toFixed(2) || 'N/A'} | ` +
+    //     `EMA50: ${ema50?.toFixed(2) || 'N/A'} | EMA200: ${ema200?.toFixed(2) || 'N/A'}`,
+    // );
+
+    // Check trend and emit signals
+    this.trendDetectorService.logTrend();
 
     if (k.x) {
       this.logger.log('🎉 CLOSED 15m candle confirmed');

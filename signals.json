@@ -1,0 +1,68 @@
+[
+  {
+    "event": "TREND_CHANGE",
+    "date": "1/13/2026, 12:13:46 PM",
+    "trend": "NEUTRAL",
+    "price": 92055.6
+  },
+  {
+    "event": "TREND_CHANGE",
+    "date": "1/13/2026, 12:22:10 PM",
+    "trend": "NEUTRAL",
+    "price": 92092.5
+  },
+  {
+    "event": "TREND_CHANGE",
+    "date": "1/13/2026, 12:22:40 PM",
+    "trend": "NEUTRAL",
+    "price": 92092.5
+  },
+  {
+    "event": "TREND_CHANGE",
+    "date": "1/13/2026, 12:23:12 PM",
+    "trend": "NEUTRAL",
+    "price": 92092.5
+  },
+  {
+    "event": "TREND_CHANGE",
+    "date": "1/13/2026, 12:24:37 PM",
+    "trend": "NEUTRAL",
+    "price": 92092.5
+  },
+  {
+    "event": "TREND_CHANGE",
+    "date": "1/13/2026, 12:28:33 PM",
+    "trend": "BULLISH",
+    "price": 92191.4
+  },
+  {
+    "event": "TREND_CHANGE",
+    "date": "1/13/2026, 12:36:41 PM",
+    "trend": "NEUTRAL",
+    "price": 0
+  },
+  {
+    "event": "TREND_CHANGE",
+    "date": "1/13/2026, 12:37:05 PM",
+    "trend": "BULLISH",
+    "price": 92064
+  },
+  {
+    "event": "TREND_CHANGE",
+    "date": "1/13/2026, 12:41:55 PM",
+    "trend": "BULLISH",
+    "price": 92062.5
+  },
+  {
+    "event": "TREND_CHANGE",
+    "date": "1/13/2026, 12:42:24 PM",
+    "trend": "BULLISH",
+    "price": 92055
+  },
+  {
+    "event": "TREND_CHANGE",
+    "date": "1/13/2026, 12:43:13 PM",
+    "trend": "BULLISH",
+    "price": 92041.6
+  }
+]
