@@ -40,7 +40,7 @@ export class CandleRepository {
 
   async getLatestCandles(limit: number = 500): Promise<Candle[]> {
     return this.candleRepository.find({
-      order: { timestamp: 'ASC' },
+      order: { timestamp: 'DESC' }, // Changed from ASC to DESC
       take: limit,
     });
   }

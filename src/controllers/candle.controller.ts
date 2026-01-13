@@ -18,7 +18,7 @@ export class CandleController {
 
   @Get()
   getCandles(): { total: number; candles: CandleResponse[] } {
-    const candles: Candle[] = this.candleBuilderService.getCandles();
+    const candles = this.candleBuilderService.getCandles();
     const candleResponses: CandleResponse[] = candles.map((c) => ({
       time: new Date(c.timestamp).toLocaleString(),
       open: c.open,
