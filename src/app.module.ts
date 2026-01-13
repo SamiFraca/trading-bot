@@ -14,9 +14,14 @@ import { EmaService } from './services/ema.service';
 import { MarketStateService } from './services/market-state.service';
 import { SignalEmitterService } from './services/signal-emitter.service';
 import { TrendDetectorService } from './services/trend-detector.service';
+import { ConfigModule } from '@nestjs/config';
 
 @Module({
   imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: '.env',
+    }),
     TypeOrmModule.forRoot(databaseConfig),
     TypeOrmModule.forFeature([Candle]),
   ],
