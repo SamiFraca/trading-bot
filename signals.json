@@ -118,5 +118,17 @@
     "date": "1/14/2026, 12:47:44 PM",
     "trend": "BEARISH",
     "price": 90645
+  },
+  {
+    "event": "TREND_CHANGE",
+    "date": "1/14/2026, 12:57:31 PM",
+    "trend": "BEARISH",
+    "price": 90645
+  },
+  {
+    "event": "TREND_CHANGE",
+    "date": "1/14/2026, 1:00:02 PM",
+    "trend": "BULLISH",
+    "price": 94755.3
   }
 ]
