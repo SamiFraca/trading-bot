@@ -2,6 +2,44 @@
 
 A NestJS-based cryptocurrency trading bot that connects to Binance Futures Testnet for real-time market data analysis and trend detection.
 
+
+## Overall Flow Diagram
+
+┌─────────────────────────────────────────────────────────────────┐
+│                    TRADING BOT WORKFLOW                          │
+└─────────────────────────────────────────────────────────────────┘
+
+STARTUP
+  ↓
+[PHASE 1] DATA INGESTION
+  ├─ Load 250 historical candles from DB
+  └─ Connect to Binance WebSocket
+  ↓
+CONTINUOUS LOOP (every 15m candle)
+  ↓
+[PHASE 2] MARKET ANALYSIS
+  ├─ Calculate EMA20, EMA50, EMA200
+  ├─ Detect trend (BULLISH/BEARISH/NEUTRAL)
+  └─ Update market state machine
+  ↓
+[PHASE 3] SIGNAL DETECTION
+  ├─ Validate pullback (EMA20-50 touch)
+  ├─ Detect swing highs/lows
+  ├─ Detect break of structure
+  └─ Generate entry signal (if all conditions met)
+  ↓
+[PHASE 4] RISK VALIDATION
+  ├─ Check RR ratio ≥ 2.0
+  ├─ Check stop width ≤ 5%
+  ├─ Check daily loss limit
+  ├─ Calculate position size
+  └─ Emit signal or reject
+  ↓
+OUTPUT
+  ├─ signals.json (trend changes)
+  ├─ entry-signals.json (approved trades)
+  └─ API endpoints for monitoring
+
 ## Important Commands
 
 Clear trend signals:

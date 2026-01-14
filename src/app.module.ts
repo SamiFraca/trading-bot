@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { databaseConfig } from './config/database.config';
 import { AppController } from './controllers/app.controller';
 import { CandleController } from './controllers/candle.controller';
+import { RiskController } from './controllers/risk.controller';
 import { SwingController } from './controllers/swing.controller';
 import { TrendController } from './controllers/trend.controller';
 import { Candle } from './entities/candle.entity';
@@ -17,6 +18,8 @@ import { EntrySignalService } from './services/entry-signal.service';
 import { FileSignalService } from './services/file-signal.service';
 import { MarketStateService } from './services/market-state.service';
 import { PullbackValidatorService } from './services/pullback-validator.service';
+import { RiskCalculatorService } from './services/risk-calculator.service';
+import { RiskConfigService } from './services/risk-config.service';
 import { SignalEmitterService } from './services/signal-emitter.service';
 import { SwingDetectionService } from './services/swing-detection.service';
 import { TrendDetectorService } from './services/trend-detector.service';
@@ -31,7 +34,13 @@ import { ConfigModule } from '@nestjs/config';
     TypeOrmModule.forRoot(databaseConfig),
     TypeOrmModule.forFeature([Candle]),
   ],
-  controllers: [AppController, CandleController, SwingController, TrendController],
+  controllers: [
+    AppController,
+    CandleController,
+    RiskController,
+    SwingController,
+    TrendController,
+  ],
   providers: [
     AppService,
     BinanceService,
@@ -43,6 +52,8 @@ import { ConfigModule } from '@nestjs/config';
     FileSignalService,
     MarketStateService,
     PullbackValidatorService,
+    RiskCalculatorService,
+    RiskConfigService,
     SignalEmitterService,
     SwingDetectionService,
     TrendDetectorService,

@@ -5,6 +5,7 @@ import { EmaService } from './ema.service';
 import { EntrySignalService } from './entry-signal.service';
 import { MarketStateService } from './market-state.service';
 import { PullbackValidatorService } from './pullback-validator.service';
+import { RiskCalculatorService } from './risk-calculator.service';
 import { SignalEmitterService } from './signal-emitter.service';
 
 export type Trend = 'BULLISH' | 'BEARISH' | 'NEUTRAL';
@@ -22,6 +23,7 @@ export class TrendDetectorService {
     private readonly entrySignalService: EntrySignalService,
     private readonly marketStateService: MarketStateService,
     private readonly pullbackValidatorService: PullbackValidatorService,
+    private readonly riskCalculatorService: RiskCalculatorService,
     private readonly signalEmitterService: SignalEmitterService,
   ) {}
 
@@ -81,19 +83,41 @@ export class TrendDetectorService {
     this.marketStateService.updateState(candles);
 
     // Validate pullback conditions
-    const pullbackValidation = this.pullbackValidatorService.validatePullback(candles);
+    const pullbackValidation =
+      this.pullbackValidatorService.validatePullback(candles);
 
     // Detect break of structure
-    const bosDetection = this.breakOfStructureService.detectBreakOfStructure(candles);
+    const bosDetection =
+      this.breakOfStructureService.detectBreakOfStructure(candles);
 
     // Check for entry signal: break of structure + valid pullback
-    if (bosDetection.isBreak && pullbackValidation.isValid && bosDetection.swingHigh) {
+    if (
+      bosDetection.isBreak &&
+      pullbackValidation.isValid &&
+      bosDetection.swingHigh
+    ) {
       const entrySignal = this.entrySignalService.calculateEntrySignal(
         candles,
         bosDetection.swingHigh.price,
       );
       if (entrySignal) {
-        this.entrySignalService.emitEntrySignal(entrySignal);
+        // Validate risk before emitting signal
+        const riskValidation = this.riskCalculatorService.calculateRisk(
+          entrySignal.entry,
+          entrySignal.stop,
+          entrySignal.rr,
+        );
+
+        if (riskValidation.isValid) {
+          this.logger.log(
+            ` Risk Approved | Position: ${riskValidation.positionSize} | Max Loss: $${riskValidation.maxLoss}`,
+          );
+          this.entrySignalService.emitEntrySignal(entrySignal);
+        } else {
+          this.logger.warn(
+            ` Risk Rejected: ${riskValidation.rejectionReason}`,
+          );
+        }
       }
     }
 
