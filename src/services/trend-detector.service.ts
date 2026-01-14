@@ -10,14 +10,32 @@ import { RiskCalculatorService } from './risk-calculator.service';
 import { SignalEmitterService } from './signal-emitter.service';
 
 export type Trend = 'BULLISH' | 'BEARISH' | 'NEUTRAL';
+type EntrySignalStats = {
+  evaluations: number;
+  bosBreaks: number;
+  pullbackValid: number;
+  entrySignalCalculated: number;
+  entrySignalNull: number;
+  riskValid: number;
+  signalsEmitted: number;
+  lastEvaluationAt: string | null;
+  lastSignalAt: string | null;
+  lastSignal: {
+    entry: number;
+    stop: number;
+    rr: number;
+    target: number;
+    state: string;
+  } | null;
+  lastRejection: string | null;
+};
 
 @Injectable()
 export class TrendDetectorService {
   private readonly logger = new Logger(TrendDetectorService.name);
   private readonly EMA_PERIOD = 200;
   private previousTrend: Trend | null = null;
-  private readonly traceEntryLogs =
-    process.env.TRACE_ENTRY_LOGS === 'true';
+  private readonly traceEntryLogs = process.env.TRACE_ENTRY_LOGS === 'true';
   private readonly entrySignalStats: EntrySignalStats = {
     evaluations: 0,
     bosBreaks: 0,
@@ -105,7 +123,6 @@ export class TrendDetectorService {
         `[EntryTrace] Candle ${new Date(latestCandle.timestamp).toISOString()} | close: ${latestCandle.close} | isClosed: ${latestCandle.isClosed}`,
       );
     }
-
 
     // Update market state
     this.marketStateService.updateState(candles);
@@ -198,7 +215,7 @@ export class TrendDetectorService {
       } else {
         if (this.traceEntryLogs) {
           this.logger.log(
-            '[EntryTrace] Entry signal not calculated (insufficient data or EMA)'
+            '[EntryTrace] Entry signal not calculated (insufficient data or EMA)',
           );
         }
         this.entrySignalStats.entrySignalNull += 1;
