@@ -18,15 +18,17 @@ export class CandleController {
   @Get()
   getCandles(): { total: number; candles: CandleResponse[] } {
     const candles = this.candleBuilderService.getCandles();
-    const candleResponses: CandleResponse[] = [...candles].reverse().map((c) => ({
-      time: new Date(c.timestamp).toLocaleString(),
-      open: c.open,
-      high: c.high,
-      low: c.low,
-      close: c.close,
-      volume: c.volume,
-      isClosed: c.isClosed,
-    }));
+    const candleResponses: CandleResponse[] = [...candles]
+      .reverse()
+      .map((c) => ({
+        time: new Date(c.timestamp).toLocaleString(),
+        open: c.open,
+        high: c.high,
+        low: c.low,
+        close: c.close,
+        volume: c.volume,
+        isClosed: c.isClosed,
+      }));
     return {
       total: candles.length,
       candles: candleResponses,

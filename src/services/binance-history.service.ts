@@ -5,7 +5,7 @@ import { CandleRepository } from '../repositories/candle.repository';
 @Injectable()
 export class BinanceHistoryService {
   private readonly logger = new Logger(BinanceHistoryService.name);
-  private readonly BINANCE_API = 'https://fapi.binance.com/fapi/v1/klines';
+  private readonly BINANCE_API =  'https://testnet.binancefuture.com/fapi/v1/klines';
   private readonly SYMBOL = 'BTCUSDT';
   private readonly INTERVAL = '15m';
 
@@ -33,7 +33,7 @@ export class BinanceHistoryService {
         high: parseFloat(kline[2] as unknown as string),
         low: parseFloat(kline[3] as unknown as string),
         close: parseFloat(kline[4] as unknown as string),
-        volume: parseFloat(kline[7] as unknown as string),
+        volume: parseFloat(kline[5] as unknown as string),
         isClosed: true,
         interval: this.INTERVAL,
         symbol: this.SYMBOL,
