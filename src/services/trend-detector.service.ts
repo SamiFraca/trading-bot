@@ -1,7 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { BreakOfStructureService } from './break-of-structure.service';
 import { CandleBuilderService } from './candle-builder.service';
 import { EmaService } from './ema.service';
+import { EntrySignalService } from './entry-signal.service';
 import { MarketStateService } from './market-state.service';
+import { PullbackValidatorService } from './pullback-validator.service';
 import { SignalEmitterService } from './signal-emitter.service';
 
 export type Trend = 'BULLISH' | 'BEARISH' | 'NEUTRAL';
@@ -15,7 +18,10 @@ export class TrendDetectorService {
   constructor(
     private readonly candleBuilderService: CandleBuilderService,
     private readonly emaService: EmaService,
+    private readonly breakOfStructureService: BreakOfStructureService,
+    private readonly entrySignalService: EntrySignalService,
     private readonly marketStateService: MarketStateService,
+    private readonly pullbackValidatorService: PullbackValidatorService,
     private readonly signalEmitterService: SignalEmitterService,
   ) {}
 
@@ -74,9 +80,26 @@ export class TrendDetectorService {
     // Update market state
     this.marketStateService.updateState(candles);
 
-    // if (trend !== 'NEUTRAL') {
-    //   this.logger.log(`[BTCUSDT][15m] Trend: ${trend}`);
-    // }
+    // Validate pullback conditions
+    const pullbackValidation = this.pullbackValidatorService.validatePullback(candles);
+
+    // Detect break of structure
+    const bosDetection = this.breakOfStructureService.detectBreakOfStructure(candles);
+
+    // Check for entry signal: break of structure + valid pullback
+    if (bosDetection.isBreak && pullbackValidation.isValid && bosDetection.swingHigh) {
+      const entrySignal = this.entrySignalService.calculateEntrySignal(
+        candles,
+        bosDetection.swingHigh.price,
+      );
+      if (entrySignal) {
+        this.entrySignalService.emitEntrySignal(entrySignal);
+      }
+    }
+
+    if (trend !== 'NEUTRAL') {
+      this.logger.log(`[BTCUSDT][15m] Trend: ${trend}`);
+    }
 
     // Emit signal if trend has changed
     if (trend !== this.previousTrend) {

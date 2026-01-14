@@ -10,9 +10,13 @@ import { CandleRepository } from './repositories/candle.repository';
 import { AppService } from './services/app.service';
 import { BinanceService } from './services/binance.service';
 import { BinanceHistoryService } from './services/binance-history.service';
+import { BreakOfStructureService } from './services/break-of-structure.service';
 import { CandleBuilderService } from './services/candle-builder.service';
 import { EmaService } from './services/ema.service';
+import { EntrySignalService } from './services/entry-signal.service';
+import { FileSignalService } from './services/file-signal.service';
 import { MarketStateService } from './services/market-state.service';
+import { PullbackValidatorService } from './services/pullback-validator.service';
 import { SignalEmitterService } from './services/signal-emitter.service';
 import { SwingDetectionService } from './services/swing-detection.service';
 import { TrendDetectorService } from './services/trend-detector.service';
@@ -22,19 +26,18 @@ import { TrendDetectorService } from './services/trend-detector.service';
     TypeOrmModule.forRoot(databaseConfig),
     TypeOrmModule.forFeature([Candle]),
   ],
-  controllers: [
-    AppController,
-    CandleController,
-    SwingController,
-    TrendController,
-  ],
+  controllers: [AppController, CandleController, SwingController, TrendController],
   providers: [
     AppService,
     BinanceService,
     BinanceHistoryService,
+    BreakOfStructureService,
     CandleBuilderService,
     EmaService,
+    EntrySignalService,
+    FileSignalService,
     MarketStateService,
+    PullbackValidatorService,
     SignalEmitterService,
     SwingDetectionService,
     TrendDetectorService,
