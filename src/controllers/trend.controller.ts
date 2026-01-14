@@ -1,4 +1,5 @@
-import { Controller, Delete, Get, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Post, Query } from '@nestjs/common';
+import { AlertService } from '../services/alert.service';
 import { EntrySignalService } from '../services/entry-signal.service';
 import { MarketStateService } from '../services/market-state.service';
 import { SignalEmitterService } from '../services/signal-emitter.service';
@@ -11,6 +12,7 @@ export class TrendController {
     private readonly marketStateService: MarketStateService,
     private readonly entrySignalService: EntrySignalService,
     private readonly signalEmitterService: SignalEmitterService,
+    private readonly alertService: AlertService,
   ) {}
 
   @Get()
@@ -49,6 +51,66 @@ export class TrendController {
   async getEntrySignals() {
     const signals = await this.entrySignalService.getEntrySignals();
     return { total: signals.length, signals };
+  }
+
+  @Post('entry-signals/test')
+  async createTestEntrySignal(
+    @Body()
+    body?: {
+      entry?: number;
+      stop?: number;
+      rr?: number;
+      price?: number;
+      side?: string;
+    },
+  ) {
+    const entry = body?.entry ?? 92064;
+    const stop = body?.stop ?? 91250;
+    const rr = body?.rr ?? 2.1;
+    const price = body?.price ?? entry;
+    const side = body?.side ?? 'LONG';
+
+    const signal = {
+      event: 'ENTRY_SIGNAL',
+      date: new Date().toLocaleString(),
+      side,
+      entry,
+      stop,
+      rr,
+      price,
+    };
+
+    await this.entrySignalService.emitEntrySignal(signal);
+    return { message: 'Test entry signal saved', signal };
+  }
+
+  @Post('entry-signals/test-alert')
+  async sendTestEntrySignalAlert(
+    @Body()
+    body?: {
+      entry?: number;
+      stop?: number;
+      rr?: number;
+      price?: number;
+    },
+  ) {
+    const entry = body?.entry ?? 92064;
+    const stop = body?.stop ?? 91250;
+    const rr = body?.rr ?? 2.1;
+    const price = body?.price ?? entry;
+    const target = price + (entry - stop) * rr;
+
+    await this.alertService.sendEntrySignalAlert(
+      entry,
+      stop,
+      target,
+      rr,
+      1.23,
+      1000,
+      'READY',
+    );
+
+    return { message: 'Test entry signal alert sent' };
   }
 
   @Delete('signals')
