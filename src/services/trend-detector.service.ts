@@ -114,9 +114,7 @@ export class TrendDetectorService {
           );
           this.entrySignalService.emitEntrySignal(entrySignal);
         } else {
-          this.logger.warn(
-            ` Risk Rejected: ${riskValidation.rejectionReason}`,
-          );
+          this.logger.warn(` Risk Rejected: ${riskValidation.rejectionReason}`);
         }
       }
     }
