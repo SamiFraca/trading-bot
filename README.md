@@ -1,3 +1,11 @@
+#### TEMP
+Discord:
+
+Right-click channel → Integrations → Webhooks → New Webhook
+Copy webhook URL
+Use directly in config
+
+
 # Trading Bot
 
 A NestJS-based cryptocurrency trading bot that connects to Binance Futures Testnet for real-time market data analysis and trend detection.

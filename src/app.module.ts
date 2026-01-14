@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { databaseConfig } from './config/database.config';
+import { AlertController } from './controllers/alert.controller';
 import { AppController } from './controllers/app.controller';
 import { CandleController } from './controllers/candle.controller';
 import { JournalController } from './controllers/journal.controller';
@@ -9,6 +10,7 @@ import { SwingController } from './controllers/swing.controller';
 import { TrendController } from './controllers/trend.controller';
 import { Candle } from './entities/candle.entity';
 import { CandleRepository } from './repositories/candle.repository';
+import { AlertService } from './services/alert.service';
 import { AppService } from './services/app.service';
 import { BinanceService } from './services/binance.service';
 import { BinanceHistoryService } from './services/binance-history.service';
@@ -37,6 +39,7 @@ import { ConfigModule } from '@nestjs/config';
     TypeOrmModule.forFeature([Candle]),
   ],
   controllers: [
+    AlertController,
     AppController,
     CandleController,
     JournalController,
@@ -45,6 +48,7 @@ import { ConfigModule } from '@nestjs/config';
     TrendController,
   ],
   providers: [
+    AlertService,
     AppService,
     BinanceService,
     BinanceHistoryService,

@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { AlertService } from './alert.service';
 import { BreakOfStructureService } from './break-of-structure.service';
 import { CandleBuilderService } from './candle-builder.service';
 import { EmaService } from './ema.service';
@@ -17,9 +18,10 @@ export class TrendDetectorService {
   private previousTrend: Trend | null = null;
 
   constructor(
+    private readonly alertService: AlertService,
+    private readonly breakOfStructureService: BreakOfStructureService,
     private readonly candleBuilderService: CandleBuilderService,
     private readonly emaService: EmaService,
-    private readonly breakOfStructureService: BreakOfStructureService,
     private readonly entrySignalService: EntrySignalService,
     private readonly marketStateService: MarketStateService,
     private readonly pullbackValidatorService: PullbackValidatorService,
@@ -73,9 +75,9 @@ export class TrendDetectorService {
     }
   }
 
-  logTrend(): void {
-    const trend = this.detectTrend();
+  async logTrend(): Promise<void> {
     const candles = this.candleBuilderService.getCandles();
+    const trend = this.detectTrend();
     const currentPrice =
       candles.length > 0 ? candles[candles.length - 1].close : 0;
 
@@ -113,8 +115,23 @@ export class TrendDetectorService {
             ` Risk Approved | Position: ${riskValidation.positionSize} | Max Loss: $${riskValidation.maxLoss}`,
           );
           this.entrySignalService.emitEntrySignal(entrySignal);
+          const marketState = this.marketStateService.getStateInfo();
+          await this.alertService.sendEntrySignalAlert(
+            entrySignal.entry,
+            entrySignal.stop,
+            currentPrice + (entrySignal.entry - entrySignal.stop) * entrySignal.rr,
+            entrySignal.rr,
+            riskValidation.positionSize || 0,
+            riskValidation.maxLoss || 0,
+            marketState.currentState,
+          );
         } else {
-          this.logger.warn(` Risk Rejected: ${riskValidation.rejectionReason}`);
+          this.logger.warn(
+            ` Risk Rejected: ${riskValidation.rejectionReason}`,
+          );
+          await this.alertService.sendRiskAlert(
+            riskValidation.rejectionReason || 'Unknown risk rejection',
+          );
         }
       }
     }
