@@ -12,15 +12,16 @@ export class MarketStateService {
   constructor(private readonly emaService: EmaService) {}
 
   updateState(candles: Candle[]): MarketState {
-    if (candles.length < 200) {
+    const closedCandles = candles.filter((candle) => candle.isClosed);
+    if (closedCandles.length < 200) {
       this.currentState = MarketState.NO_TREND;
       return this.currentState;
     }
 
-    const latestCandle = candles[candles.length - 1];
-    const ema200 = this.emaService.getLatestEMA(candles, 200);
-    const ema50 = this.emaService.calculateEMA(candles, 50);
-    const ema20 = this.emaService.calculateEMA(candles, 20);
+    const latestCandle = closedCandles[closedCandles.length - 1];
+    const ema200 = this.emaService.getLatestEMA(closedCandles, 200);
+    const ema50 = this.emaService.calculateEMA(closedCandles, 50);
+    const ema20 = this.emaService.calculateEMA(closedCandles, 20);
 
     if (!ema200 || !ema50 || !ema20) {
       this.currentState = MarketState.NO_TREND;

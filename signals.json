@@ -172,5 +172,35 @@
     "date": "14/1/2026, 20:31:00",
     "trend": "BULLISH",
     "price": 97310.1
+  },
+  {
+    "event": "TREND_CHANGE",
+    "date": "14/1/2026, 21:16:07",
+    "trend": "BULLISH",
+    "price": 97289.5
+  },
+  {
+    "event": "TREND_CHANGE",
+    "date": "14/1/2026, 21:17:09",
+    "trend": "BULLISH",
+    "price": 97424.2
+  },
+  {
+    "event": "TREND_CHANGE",
+    "date": "14/1/2026, 21:25:50",
+    "trend": "BULLISH",
+    "price": 97350
+  },
+  {
+    "event": "TREND_CHANGE",
+    "date": "14/1/2026, 21:37:02",
+    "trend": "BULLISH",
+    "price": 97577.2
+  },
+  {
+    "event": "TREND_CHANGE",
+    "date": "14/1/2026, 21:46:42",
+    "trend": "BULLISH",
+    "price": 97296.9
   }
 ]

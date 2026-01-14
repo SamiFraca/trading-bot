@@ -11,7 +11,7 @@ export class BinanceHistoryService {
 
   constructor(private readonly candleRepository: CandleRepository) {}
 
-  async fetchHistoricalCandles(limit: number = 250): Promise<Candle[]> {
+  async fetchHistoricalCandles(limit: number = 1500): Promise<Candle[]> {
     try {
       this.logger.log(
         `Fetching last ${limit} historical candles from Binance...`,
@@ -50,7 +50,7 @@ export class BinanceHistoryService {
   async fillGaps(): Promise<void> {
     try {
       // Fetch historical candles
-      const historicalCandles = await this.fetchHistoricalCandles(250);
+      const historicalCandles = await this.fetchHistoricalCandles(1500);
 
       if (historicalCandles.length === 0) {
         this.logger.warn('No historical candles fetched, skipping gap fill');
@@ -58,7 +58,7 @@ export class BinanceHistoryService {
       }
 
       // Get existing candles from database
-      const existingCandles = await this.candleRepository.getLatestCandles(250);
+      const existingCandles = await this.candleRepository.getLatestCandles(1500);
       const existingTimestamps = new Set(
         existingCandles.map((c) => c.timestamp),
       );

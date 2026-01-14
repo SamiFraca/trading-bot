@@ -103,10 +103,12 @@ export class BinanceService implements OnModuleInit {
     // Get all candles for EMA calculation
     const allCandles = this.candleBuilderService.getCandles();
 
-    // Calculate EMAs
-    const ema20 = this._emaService.calculateEMA(allCandles, 20);
-    const ema50 = this._emaService.calculateEMA(allCandles, 50);
-    const ema200 = this._emaService.calculateEMA(allCandles, 200);
+    const closedCandles = allCandles.filter((candle) => candle.isClosed);
+
+    // Calculate EMAs (closed candles only)
+    const ema20 = this._emaService.calculateEMA(closedCandles, 20);
+    const ema50 = this._emaService.calculateEMA(closedCandles, 50);
+    const ema200 = this._emaService.calculateEMA(closedCandles, 200);
 
     //Log core candle data
     // `📊 Candle | Time: ${new Date(k.t).toLocaleString()} | ` +
