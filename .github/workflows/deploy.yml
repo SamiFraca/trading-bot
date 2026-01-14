@@ -35,14 +35,13 @@ jobs:
             git fetch origin
             git reset --hard origin/master
 
-            cat > .env << 'ENVEOF'
-              DB_HOST=$DB_HOST
-              DB_PORT=$DB_PORT
-              DB_USER=$DB_USER
-              DB_PASSWORD=$DB_PASSWORD
-              DB_NAME=$DB_NAME
-              NODE_ENV=production
-            ENVEOF
+            echo "📝 Writing .env"
+            printf "DB_HOST=%s\nDB_PORT=%s\nDB_USERNAME=%s\nDB_PASSWORD=%s\nDB_NAME=%s\nNODE_ENV=production\nPORT=3000\n" \
+              "$DB_HOST" \
+              "$DB_PORT" \
+              "$DB_USERNAME" \
+              "$DB_PASSWORD" \
+              "$DB_NAME" > .env
 
             npm install
             npm run build
