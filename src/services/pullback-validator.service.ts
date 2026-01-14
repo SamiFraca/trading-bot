@@ -14,7 +14,6 @@ export interface PullbackValidation {
 
 @Injectable()
 export class PullbackValidatorService {
-
   constructor(private readonly emaService: EmaService) {}
 
   validatePullback(candles: Candle[]): PullbackValidation {

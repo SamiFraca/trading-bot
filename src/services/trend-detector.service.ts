@@ -11,6 +11,26 @@ import { SignalEmitterService } from './signal-emitter.service';
 
 export type Trend = 'BULLISH' | 'BEARISH' | 'NEUTRAL';
 
+type EntrySignalStats = {
+  evaluations: number;
+  bosBreaks: number;
+  pullbackValid: number;
+  entrySignalCalculated: number;
+  entrySignalNull: number;
+  riskValid: number;
+  signalsEmitted: number;
+  lastEvaluationAt: string | null;
+  lastSignalAt: string | null;
+  lastSignal: {
+    entry: number;
+    stop: number;
+    rr: number;
+    target: number;
+    state: string;
+  } | null;
+  lastRejection: string | null;
+};
+
 @Injectable()
 export class TrendDetectorService {
   private readonly logger = new Logger(TrendDetectorService.name);

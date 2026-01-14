@@ -111,7 +111,7 @@ export class BinanceService implements OnModuleInit {
     //Log core candle data
     // `📊 Candle | Time: ${new Date(k.t).toLocaleString()} | ` +
     // `Open: ${k.o} | High: ${k.h} | Low: ${k.l} | Close: ${k.c}`,
-    
+
     // Log candle data with EMAs
     this.logger.log(
       `📊 Price: ${k.c} | EMA20: ${ema20?.toFixed(2) || 'N/A'} | ` +
