@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ConfigModule } from '@nestjs/config'; // Import ConfigModule
 import { databaseConfig } from './config/database.config';
 import { AlertController } from './controllers/alert.controller';
 import { AppController } from './controllers/app.controller';
@@ -32,6 +33,7 @@ import { TrendDetectorService } from './services/trend-detector.service';
   imports: [
     TypeOrmModule.forRoot(databaseConfig),
     TypeOrmModule.forFeature([Candle]),
+    ConfigModule.forRoot(), // Add ConfigModule to provide ConfigService
   ],
   controllers: [
     AlertController,
