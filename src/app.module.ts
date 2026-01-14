@@ -28,7 +28,6 @@ import { SignalEmitterService } from './services/signal-emitter.service';
 import { SwingDetectionService } from './services/swing-detection.service';
 import { TradeJournalService } from './services/trade-journal.service';
 import { TrendDetectorService } from './services/trend-detector.service';
-import { ConfigModule } from '@nestjs/config';
 
 @Module({
   imports: [
