@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Delete, Get, Query } from '@nestjs/common';
 import { EntrySignalService } from '../services/entry-signal.service';
 import { MarketStateService } from '../services/market-state.service';
 import { SignalEmitterService } from '../services/signal-emitter.service';
@@ -49,5 +49,17 @@ export class TrendController {
   async getEntrySignals() {
     const signals = await this.entrySignalService.getEntrySignals();
     return { total: signals.length, signals };
+  }
+
+  @Delete('signals')
+  async clearSignals() {
+    await this.signalEmitterService.clearSignals();
+    return { message: 'Trend signals cleared' };
+  }
+
+  @Delete('entry-signals')
+  async clearEntrySignals() {
+    await this.entrySignalService.clearEntrySignals();
+    return { message: 'Entry signals cleared' };
   }
 }
