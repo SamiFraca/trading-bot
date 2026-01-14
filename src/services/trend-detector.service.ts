@@ -38,6 +38,7 @@ export class TrendDetectorService {
   private readonly logger = new Logger(TrendDetectorService.name);
   private readonly EMA_PERIOD = 200;
   private previousTrend: Trend | null = null;
+  private readonly traceEntryLogs = process.env.TRACE_ENTRY_LOGS === 'true';
   private readonly entrySignalStats: EntrySignalStats = {
     evaluations: 0,
     bosBreaks: 0,
@@ -119,6 +120,16 @@ export class TrendDetectorService {
     const trend = this.detectTrend();
     const currentPrice =
       candles.length > 0 ? candles[candles.length - 1].close : 0;
+    const latestCandle = candles[candles.length - 1];
+
+    this.entrySignalStats.evaluations += 1;
+    this.entrySignalStats.lastEvaluationAt = new Date().toISOString();
+
+    if (this.traceEntryLogs && latestCandle) {
+      this.logger.log(
+        `[EntryTrace] Candle ${new Date(latestCandle.timestamp).toISOString()} | close: ${latestCandle.close} | isClosed: ${latestCandle.isClosed}`,
+      );
+    }
 
     this.entrySignalStats.evaluations += 1;
     this.entrySignalStats.lastEvaluationAt = new Date().toISOString();
