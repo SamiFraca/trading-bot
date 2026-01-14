@@ -104,8 +104,7 @@ export class RiskCalculatorService {
 
   getRemainingDailyRisk(): number {
     const config = this.riskConfigService.getConfig();
-    const dailyLossLimit =
-      (config.accountEquity * config.dailyLossLimit) / 100;
+    const dailyLossLimit = (config.accountEquity * config.dailyLossLimit) / 100;
     return Math.max(0, dailyLossLimit - this.dailyLossTracker);
   }
 }
