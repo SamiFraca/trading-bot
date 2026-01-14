@@ -58,7 +58,8 @@ export class BinanceHistoryService {
       }
 
       // Get existing candles from database
-      const existingCandles = await this.candleRepository.getLatestCandles(1500);
+      const existingCandles =
+        await this.candleRepository.getLatestCandles(1500);
       const existingTimestamps = new Set(
         existingCandles.map((c) => c.timestamp),
       );

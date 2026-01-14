@@ -76,10 +76,7 @@ export class TrendDetectorService {
     }
 
     const latestCandle = closedCandles[closedCandles.length - 1];
-    const ema200 = this.emaService.getLatestEMA(
-      closedCandles,
-      this.EMA_PERIOD,
-    );
+    const ema200 = this.emaService.getLatestEMA(closedCandles, this.EMA_PERIOD);
     const ema200Values = this.emaService.calculateEMAArray(
       closedCandles,
       this.EMA_PERIOD,
@@ -326,10 +323,7 @@ export class TrendDetectorService {
     }
 
     const latestCandle = closedCandles[closedCandles.length - 1];
-    const ema200 = this.emaService.getLatestEMA(
-      closedCandles,
-      this.EMA_PERIOD,
-    );
+    const ema200 = this.emaService.getLatestEMA(closedCandles, this.EMA_PERIOD);
     const ema200Values = this.emaService.calculateEMAArray(
       closedCandles,
       this.EMA_PERIOD,
