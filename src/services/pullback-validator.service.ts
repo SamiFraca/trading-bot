@@ -50,8 +50,10 @@ export class PullbackValidatorService {
       };
     }
 
-    // Rule 1: Price touches EMA20 or EMA50
-    const isTouchingEMA20or50 = price >= ema20 && price <= ema50;
+    // Rule 1: Price touches EMA20-EMA50 zone
+    const lowerEma = Math.min(ema20, ema50);
+    const upperEma = Math.max(ema20, ema50);
+    const isTouchingEMA20or50 = price >= lowerEma && price <= upperEma;
 
     // Rule 2: No close below EMA50
     const isAboveEMA50 = price > ema50;
@@ -65,9 +67,9 @@ export class PullbackValidatorService {
     // - Price is above EMA200
     const isValid = isTouchingEMA20or50 && isAboveEMA50 && isAboveEMA200;
 
-    this.logger.log(
-      `Pullback Check | Touch: ${isTouchingEMA20or50} | Above50: ${isAboveEMA50} | Above200: ${isAboveEMA200} | Valid: ${isValid}`,
-    );
+    // this.logger.log(
+    //   `Pullback Check | Touch: ${isTouchingEMA20or50} | Above50: ${isAboveEMA50} | Above200: ${isAboveEMA200} | Valid: ${isValid}`,
+    // );
 
     return {
       isTouchingEMA20or50,

@@ -16,6 +16,21 @@ export class TrendDetectorService {
   private readonly logger = new Logger(TrendDetectorService.name);
   private readonly EMA_PERIOD = 200;
   private previousTrend: Trend | null = null;
+  private readonly traceEntryLogs =
+    process.env.TRACE_ENTRY_LOGS === 'true';
+  private readonly entrySignalStats: EntrySignalStats = {
+    evaluations: 0,
+    bosBreaks: 0,
+    pullbackValid: 0,
+    entrySignalCalculated: 0,
+    entrySignalNull: 0,
+    riskValid: 0,
+    signalsEmitted: 0,
+    lastEvaluationAt: null,
+    lastSignalAt: null,
+    lastSignal: null,
+    lastRejection: null,
+  };
 
   constructor(
     private readonly alertService: AlertService,
@@ -80,6 +95,17 @@ export class TrendDetectorService {
     const trend = this.detectTrend();
     const currentPrice =
       candles.length > 0 ? candles[candles.length - 1].close : 0;
+    const latestCandle = candles[candles.length - 1];
+
+    this.entrySignalStats.evaluations += 1;
+    this.entrySignalStats.lastEvaluationAt = new Date().toISOString();
+
+    if (this.traceEntryLogs && latestCandle) {
+      this.logger.log(
+        `[EntryTrace] Candle ${new Date(latestCandle.timestamp).toISOString()} | close: ${latestCandle.close} | isClosed: ${latestCandle.isClosed}`,
+      );
+    }
+
 
     // Update market state
     this.marketStateService.updateState(candles);
@@ -92,6 +118,23 @@ export class TrendDetectorService {
     const bosDetection =
       this.breakOfStructureService.detectBreakOfStructure(candles);
 
+    if (this.traceEntryLogs) {
+      this.logger.log(
+        `[EntryTrace] BOS break: ${bosDetection.isBreak} | swingHigh: ${bosDetection.swingHigh?.price ?? 'none'} | breakAmount: ${bosDetection.breakAmount.toFixed(2)}`,
+      );
+      this.logger.log(
+        `[EntryTrace] Pullback valid: ${pullbackValidation.isValid} | touch20/50: ${pullbackValidation.isTouchingEMA20or50} | above50: ${pullbackValidation.isAboveEMA50} | above200: ${pullbackValidation.isAboveEMA200}`,
+      );
+    }
+
+    if (bosDetection.isBreak && bosDetection.swingHigh) {
+      this.entrySignalStats.bosBreaks += 1;
+    }
+
+    if (pullbackValidation.isValid) {
+      this.entrySignalStats.pullbackValid += 1;
+    }
+
     // Check for entry signal: break of structure + valid pullback
     if (
       bosDetection.isBreak &&
@@ -103,6 +146,12 @@ export class TrendDetectorService {
         bosDetection.swingHigh.price,
       );
       if (entrySignal) {
+        if (this.traceEntryLogs) {
+          this.logger.log(
+            `[EntryTrace] Entry calculated | entry: ${entrySignal.entry} | stop: ${entrySignal.stop} | rr: ${entrySignal.rr}`,
+          );
+        }
+        this.entrySignalStats.entrySignalCalculated += 1;
         // Validate risk before emitting signal
         const riskValidation = this.riskCalculatorService.calculateRisk(
           entrySignal.entry,
@@ -111,6 +160,13 @@ export class TrendDetectorService {
         );
 
         if (riskValidation.isValid) {
+          if (this.traceEntryLogs) {
+            this.logger.log(
+              `[EntryTrace] Risk approved | position: ${riskValidation.positionSize} | maxLoss: ${riskValidation.maxLoss}`,
+            );
+          }
+          this.entrySignalStats.riskValid += 1;
+          this.entrySignalStats.signalsEmitted += 1;
           this.logger.log(
             ` Risk Approved | Position: ${riskValidation.positionSize} | Max Loss: $${riskValidation.maxLoss}`,
           );
@@ -127,12 +183,32 @@ export class TrendDetectorService {
             marketState.currentState,
           );
         } else {
+          if (this.traceEntryLogs) {
+            this.logger.log(
+              `[EntryTrace] Risk rejected | reason: ${riskValidation.rejectionReason}`,
+            );
+          }
+          this.entrySignalStats.lastRejection =
+            riskValidation.rejectionReason || 'Unknown risk rejection';
           this.logger.warn(` Risk Rejected: ${riskValidation.rejectionReason}`);
           await this.alertService.sendRiskAlert(
             riskValidation.rejectionReason || 'Unknown risk rejection',
           );
         }
+      } else {
+        if (this.traceEntryLogs) {
+          this.logger.log(
+            '[EntryTrace] Entry signal not calculated (insufficient data or EMA)'
+          );
+        }
+        this.entrySignalStats.entrySignalNull += 1;
       }
+    } else if (this.traceEntryLogs) {
+      const reasons: string[] = [];
+      if (!bosDetection.isBreak) reasons.push('no BOS break');
+      if (!bosDetection.swingHigh) reasons.push('no swing high');
+      if (!pullbackValidation.isValid) reasons.push('pullback invalid');
+      this.logger.log(`[EntryTrace] Entry blocked: ${reasons.join(', ')}`);
     }
 
     if (trend !== 'NEUTRAL') {
