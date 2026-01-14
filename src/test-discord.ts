@@ -9,27 +9,27 @@ config();
 async function testDiscordAlert() {
   const configService = new ConfigService();
   const alertService = new AlertService(configService);
-  
+
   console.log('Testing Discord Alert...');
   console.log('Config:', alertService.getConfig());
-  
+
   // Check if using webhook or DM
   const config = alertService.getConfig();
   const method = config.discordWebhookUrl ? 'Webhook' : 'Direct Message';
   console.log(`Using method: ${method}`);
-  
+
   try {
     await alertService.sendAlert({
       title: '🧪 TEST MESSAGE',
       type: 'ENTRY_SIGNAL',
       data: {
-        'Test': `This is a test ${method.toLowerCase()}`,
-        'Method': method,
-        'Timestamp': new Date().toISOString(),
+        Test: `This is a test ${method.toLowerCase()}`,
+        Method: method,
+        Timestamp: new Date().toISOString(),
       },
       timestamp: new Date().toLocaleString(),
     });
-    
+
     console.log('✅ Test message sent successfully!');
   } catch (error) {
     console.error('❌ Test failed:', error);

@@ -29,7 +29,9 @@ export class AlertService {
     // Load Discord configuration from environment variables
     this.config = {
       consoleEnabled: true,
-      discordEnabled: !!this.configService.get<string>('DISCORD_WEBHOOK_URL') || !!this.configService.get<string>('DISCORD_BOT_TOKEN'),
+      discordEnabled:
+        !!this.configService.get<string>('DISCORD_WEBHOOK_URL') ||
+        !!this.configService.get<string>('DISCORD_BOT_TOKEN'),
       discordBotToken: this.configService.get<string>('DISCORD_BOT_TOKEN'),
       discordUserId: this.configService.get<string>('DISCORD_USER_ID'),
       discordWebhookUrl: this.configService.get<string>('DISCORD_WEBHOOK_URL'),
@@ -61,7 +63,9 @@ export class AlertService {
       } else if (this.config.discordBotToken && this.config.discordUserId) {
         await this.sendDiscordAlert(message);
       } else {
-        this.logger.warn('⚠️ Discord is enabled but missing webhook URL or bot token/user ID');
+        this.logger.warn(
+          '⚠️ Discord is enabled but missing webhook URL or bot token/user ID',
+        );
       }
     }
   }
@@ -71,9 +75,7 @@ export class AlertService {
     this.logger.log(`${emoji} ${formatted}`);
   }
 
-  private async sendDiscordWebhookAlert(
-    message: AlertMessage,
-  ): Promise<void> {
+  private async sendDiscordWebhookAlert(message: AlertMessage): Promise<void> {
     try {
       const color = this.getDiscordColor(message.type);
       const embed = {
@@ -103,12 +105,10 @@ export class AlertService {
     }
   }
 
-  private async sendDiscordAlert(
-    message: AlertMessage,
-  ): Promise<void> {
+  private async sendDiscordAlert(message: AlertMessage): Promise<void> {
     try {
       const color = this.getDiscordColor(message.type);
-      
+
       // Create a simple message content instead of embed for better compatibility
       const messageContent = `**${message.title}**\n\n${this.formatDiscordDescription(message.data)}\n\n*${message.timestamp}*`;
 
@@ -119,11 +119,11 @@ export class AlertService {
         { recipient_id: this.config.discordUserId },
         {
           headers: {
-            'Authorization': `Bot ${this.config.discordBotToken}`,
+            Authorization: `Bot ${this.config.discordBotToken}`,
             'Content-Type': 'application/json',
           },
           timeout: 5000,
-        }
+        },
       );
 
       const channelId = dmResponse.data.id;
@@ -132,29 +132,33 @@ export class AlertService {
       const messageUrl = `https://discord.com/api/v10/channels/${channelId}/messages`;
       await axios.post(
         messageUrl,
-        { 
+        {
           content: messageContent,
           // Try embeds as fallback
-          embeds: [{
-            title: message.title,
-            description: this.formatDiscordDescription(message.data),
-            color,
-            timestamp: new Date().toISOString(),
-            footer: {
-              text: 'Trading Bot Alert',
+          embeds: [
+            {
+              title: message.title,
+              description: this.formatDiscordDescription(message.data),
+              color,
+              timestamp: new Date().toISOString(),
+              footer: {
+                text: 'Trading Bot Alert',
+              },
             },
-          }]
+          ],
         },
         {
           headers: {
-            'Authorization': `Bot ${this.config.discordBotToken}`,
+            Authorization: `Bot ${this.config.discordBotToken}`,
             'Content-Type': 'application/json',
           },
           timeout: 5000,
-        }
+        },
       );
 
-      this.logger.log(`✅ Discord DM sent to user ${this.config.discordUserId}: ${message.title}`);
+      this.logger.log(
+        `✅ Discord DM sent to user ${this.config.discordUserId}: ${message.title}`,
+      );
     } catch (error) {
       this.logger.error(`❌ Discord DM failed: ${error}`);
       throw error; // Re-throw to properly indicate failure
@@ -214,7 +218,7 @@ export class AlertService {
         'Market State': state,
         'Entry Price': `$${entry.toFixed(2)}`,
         'Stop Loss': `$${stop.toFixed(2)}`,
-        'Target': `$${target.toFixed(2)}`,
+        Target: `$${target.toFixed(2)}`,
         'RR Ratio': `${rr.toFixed(2)}:1`,
         'Position Size': `${positionSize.toFixed(4)} BTC`,
         'Max Loss': `$${maxLoss.toFixed(2)}`,
@@ -234,9 +238,9 @@ export class AlertService {
       title: `📈 TREND CHANGE: ${trend}`,
       type: 'TREND_CHANGE',
       data: {
-        'Trend': trend,
-        'Price': `$${price.toFixed(2)}`,
-        'EMA200': `$${ema200.toFixed(2)}`,
+        Trend: trend,
+        Price: `$${price.toFixed(2)}`,
+        EMA200: `$${ema200.toFixed(2)}`,
       },
       timestamp: new Date().toLocaleString(),
     };
@@ -249,7 +253,7 @@ export class AlertService {
       title: '⚠️ RISK ALERT',
       type: 'RISK_ALERT',
       data: {
-        'Reason': reason,
+        Reason: reason,
       },
       timestamp: new Date().toLocaleString(),
     };
@@ -266,7 +270,7 @@ export class AlertService {
       title: `✅ TRADE CLOSED: ${result}`,
       type: 'TRADE_CLOSED',
       data: {
-        'Result': result,
+        Result: result,
         'P&L': `$${pnl.toFixed(2)}`,
         'Win Rate': `${winRate.toFixed(2)}%`,
       },
