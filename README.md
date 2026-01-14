@@ -3,10 +3,10 @@
 A NestJS-based cryptocurrency trading bot that connects to Binance Futures Testnet for real-time market data analysis and trend detection.
 
 
-## Overall Flow Diagram
+## Application Flow Diagram
 
 ┌─────────────────────────────────────────────────────────────────┐
-│                    TRADING BOT WORKFLOW                          │
+│                    TRADING BOT WORKFLOW                               │
 └─────────────────────────────────────────────────────────────────┘
 
 STARTUP
@@ -40,18 +40,97 @@ OUTPUT
   ├─ entry-signals.json (approved trades)
   └─ API endpoints for monitoring
 
+
+## State Transitions Flow
+
+Time 1: Price $90,000, EMA200 $91,000
+  → State: NO_TREND
+
+Time 2: Price $92,000, EMA200 $91,000 (rising)
+  → State: TREND_UP
+
+Time 3: Price $90,500, EMA200 $91,200
+  → State: PULLBACK
+
+Time 4: Price $90,800, touches EMA50 $90,700
+  → State: READY
+
+Time 5: Price $92,100 (breaks swing high $92,000)
+  → State: TREND_UP (entry signal triggered)
+
+
 ## Important Commands
 
 Clear trend signals:
 
-bash
 curl -X DELETE http://localhost:3000/trend/signals
 
 Clear entry signals:
 
-bash
 curl -X DELETE http://localhost:3000/trend/entry-signals
 
+
+## API Endpoints for Manual Trading  & Workflow
+
+Create a trade entry:
+
+curl -X POST http://localhost:3000/journal/create \
+  -H "Content-Type: application/json" \
+  -d '{
+    "entry": 92064,
+    "stop": 91250,
+    "target": 93773,
+    "positionSize": 1.23,
+    "maxLoss": 1000,
+    "maxProfit": 2100,
+    "rr": 2.1
+  }'
+
+
+Close a trade (after you execute it manually):
+
+curl -X POST http://localhost:3000/journal/close/trade_1234567890_1 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "exitPrice": 93773,
+    "result": "WIN"
+  }'
+
+View all trades:
+curl http://localhost:3000/journal/all
+
+View open trades:
+curl http://localhost:3000/journal/open
+
+View closed trades:
+curl http://localhost:3000/journal/closed
+
+Get analytics (win rate, P&L, profit factor):
+curl http://localhost:3000/journal/analytics
+
+Get trades by market state:
+curl http://localhost:3000/journal/state/READY
+
+Trade Journal Entry Structure
+json
+{
+  "id": "trade_1705238430000_1",
+  "date": "1/14/2026, 1:10:30 PM",
+  "market": "BTCUSDT",
+  "state": "READY",
+  "entry": 92064,
+  "stop": 91250,
+  "target": 93773,
+  "positionSize": 1.23,
+  "maxLoss": 1000,
+  "maxProfit": 2100,
+  "rr": 2.1,
+  "result": "WIN",
+  "exitPrice": 93773,
+  "exitDate": "1/14/2026, 1:15:45 PM",
+  "pnl": 2100,
+  "status": "CLOSED"
+}
 
 
 ## 🚀 Features
