@@ -25,7 +25,7 @@ jobs:
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           DB_NAME: ${{ secrets.DB_NAME }}
         run: |
-          ssh -o StrictHostKeyChecking=no deploy@13.61.150.158 <<'EOF'
+          ssh -o StrictHostKeyChecking=no deploy@13.61.150.158 <<EOF
             set -e
 
             cd ~/trading-bot
@@ -35,6 +35,13 @@ jobs:
             git fetch origin
             git reset --hard origin/master
 
+            echo "📝 Debugging env values..."
+            echo "DB_HOST: ${DB_HOST:-EMPTY}"
+            echo "DB_PORT: ${DB_PORT:-EMPTY}"
+            echo "DB_USERNAME: ${DB_USERNAME:-EMPTY}"
+            echo "DB_PASSWORD: ${DB_PASSWORD:-EMPTY}"
+            echo "DB_NAME: ${DB_NAME:-EMPTY}"
+
             echo "📝 Writing .env"
             printf "DB_HOST=%s\nDB_PORT=%s\nDB_USERNAME=%s\nDB_PASSWORD=%s\nDB_NAME=%s\nNODE_ENV=production\nPORT=3000\n" \
               "$DB_HOST" \
@@ -42,6 +49,9 @@ jobs:
               "$DB_USERNAME" \
               "$DB_PASSWORD" \
               "$DB_NAME" > .env
+
+            echo "📝 Verifying .env file contents:"
+            cat .env
 
             npm install
             npm run build
