@@ -119,16 +119,15 @@ export class TrendDetectorService {
           await this.alertService.sendEntrySignalAlert(
             entrySignal.entry,
             entrySignal.stop,
-            currentPrice + (entrySignal.entry - entrySignal.stop) * entrySignal.rr,
+            currentPrice +
+              (entrySignal.entry - entrySignal.stop) * entrySignal.rr,
             entrySignal.rr,
             riskValidation.positionSize || 0,
             riskValidation.maxLoss || 0,
             marketState.currentState,
           );
         } else {
-          this.logger.warn(
-            ` Risk Rejected: ${riskValidation.rejectionReason}`,
-          );
+          this.logger.warn(` Risk Rejected: ${riskValidation.rejectionReason}`);
           await this.alertService.sendRiskAlert(
             riskValidation.rejectionReason || 'Unknown risk rejection',
           );
