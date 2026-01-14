@@ -1,9 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
 
 export interface AlertConfig {
   consoleEnabled: boolean;
   discordEnabled: boolean;
+  discordBotToken?: string;
+  discordUserId?: string;
   discordWebhookUrl?: string;
 }
 
@@ -21,6 +24,17 @@ export class AlertService {
     consoleEnabled: true,
     discordEnabled: false,
   };
+
+  constructor(private readonly configService: ConfigService) {
+    // Load Discord configuration from environment variables
+    this.config = {
+      consoleEnabled: true,
+      discordEnabled: !!this.configService.get<string>('DISCORD_WEBHOOK_URL') || !!this.configService.get<string>('DISCORD_BOT_TOKEN'),
+      discordBotToken: this.configService.get<string>('DISCORD_BOT_TOKEN'),
+      discordUserId: this.configService.get<string>('DISCORD_USER_ID'),
+      discordWebhookUrl: this.configService.get<string>('DISCORD_WEBHOOK_URL'),
+    };
+  }
 
   setConfig(updates: Partial<AlertConfig>): AlertConfig {
     this.config = { ...this.config, ...updates };
@@ -40,9 +54,15 @@ export class AlertService {
       this.logConsoleAlert(message, formattedMessage);
     }
 
-    // Discord alert
-    if (this.config.discordEnabled && this.config.discordWebhookUrl) {
-      await this.sendDiscordAlert(message);
+    // Discord alert - prioritize webhook over DM
+    if (this.config.discordEnabled) {
+      if (this.config.discordWebhookUrl) {
+        await this.sendDiscordWebhookAlert(message);
+      } else if (this.config.discordBotToken && this.config.discordUserId) {
+        await this.sendDiscordAlert(message);
+      } else {
+        this.logger.warn('⚠️ Discord is enabled but missing webhook URL or bot token/user ID');
+      }
     }
   }
 
@@ -51,7 +71,7 @@ export class AlertService {
     this.logger.log(`${emoji} ${formatted}`);
   }
 
-  private async sendDiscordAlert(
+  private async sendDiscordWebhookAlert(
     message: AlertMessage,
   ): Promise<void> {
     try {
@@ -76,9 +96,68 @@ export class AlertService {
         });
       }
 
-      this.logger.log(`✅ Discord alert sent: ${message.title}`);
+      this.logger.log(`✅ Discord webhook alert sent: ${message.title}`);
     } catch (error) {
-      this.logger.error(`❌ Discord alert failed: ${error}`);
+      this.logger.error(`❌ Discord webhook alert failed: ${error}`);
+      throw error;
+    }
+  }
+
+  private async sendDiscordAlert(
+    message: AlertMessage,
+  ): Promise<void> {
+    try {
+      const color = this.getDiscordColor(message.type);
+      
+      // Create a simple message content instead of embed for better compatibility
+      const messageContent = `**${message.title}**\n\n${this.formatDiscordDescription(message.data)}\n\n*${message.timestamp}*`;
+
+      // Create a direct message channel with the user
+      const dmUrl = `https://discord.com/api/v10/users/@me/channels`;
+      const dmResponse = await axios.post(
+        dmUrl,
+        { recipient_id: this.config.discordUserId },
+        {
+          headers: {
+            'Authorization': `Bot ${this.config.discordBotToken}`,
+            'Content-Type': 'application/json',
+          },
+          timeout: 5000,
+        }
+      );
+
+      const channelId = dmResponse.data.id;
+
+      // Send the message to the DM channel (using content instead of embeds)
+      const messageUrl = `https://discord.com/api/v10/channels/${channelId}/messages`;
+      await axios.post(
+        messageUrl,
+        { 
+          content: messageContent,
+          // Try embeds as fallback
+          embeds: [{
+            title: message.title,
+            description: this.formatDiscordDescription(message.data),
+            color,
+            timestamp: new Date().toISOString(),
+            footer: {
+              text: 'Trading Bot Alert',
+            },
+          }]
+        },
+        {
+          headers: {
+            'Authorization': `Bot ${this.config.discordBotToken}`,
+            'Content-Type': 'application/json',
+          },
+          timeout: 5000,
+        }
+      );
+
+      this.logger.log(`✅ Discord DM sent to user ${this.config.discordUserId}: ${message.title}`);
+    } catch (error) {
+      this.logger.error(`❌ Discord DM failed: ${error}`);
+      throw error; // Re-throw to properly indicate failure
     }
   }
 
