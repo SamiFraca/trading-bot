@@ -1,0 +1,86 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { Candle } from '../interfaces/candle.interface';
+import { EmaService } from './ema.service';
+import { FileSignalService } from './file-signal.service';
+
+export interface EntrySignal {
+  event: string;
+  date: string;
+  side: string;
+  entry: number;
+  stop: number;
+  rr: number;
+  price: number;
+}
+
+@Injectable()
+export class EntrySignalService {
+  private readonly logger = new Logger(EntrySignalService.name);
+  private readonly fileName = 'entry-signals.json';
+
+  constructor(
+    private readonly emaService: EmaService,
+    private readonly fileSignalService: FileSignalService,
+  ) {}
+
+  calculateEntrySignal(
+    candles: Candle[],
+    swingHighPrice: number,
+  ): EntrySignal | null {
+    if (candles.length < 200) {
+      return null;
+    }
+
+    const latestCandle = candles[candles.length - 1];
+    const entry = latestCandle.close;
+    const ema200 = this.emaService.getLatestEMA(candles, 200);
+
+    if (!ema200) {
+      return null;
+    }
+
+    // Stop loss is placed below EMA200 (with some buffer)
+    // Using a fixed buffer of 0.5% below EMA200
+    const stopBuffer = ema200 * 0.005;
+    const stop = ema200 - stopBuffer;
+
+    // Calculate risk and reward
+    const risk = entry - stop;
+    const reward = entry - swingHighPrice; // Distance from entry to swing high
+
+    // RR ratio: reward / risk
+    const rr = reward > 0 ? reward / risk : 0;
+
+    const signal: EntrySignal = {
+      event: 'ENTRY_SIGNAL',
+      date: new Date().toLocaleString(),
+      side: 'LONG',
+      entry: parseFloat(entry.toFixed(2)),
+      stop: parseFloat(stop.toFixed(2)),
+      rr: parseFloat(rr.toFixed(2)),
+      price: entry,
+    };
+
+    this.logger.log(
+      `📈 Entry Signal | Entry: ${signal.entry} | Stop: ${signal.stop} | RR: ${signal.rr}`,
+    );
+
+    return signal;
+  }
+
+  async emitEntrySignal(signal: EntrySignal): Promise<void> {
+    await this.fileSignalService.saveSignal(this.fileName, signal);
+    this.logger.log(
+      `✅ Entry signal saved: ${signal.side} @ ${signal.entry} (RR: ${signal.rr})`,
+    );
+  }
+
+  async getEntrySignals(): Promise<EntrySignal[]> {
+    return this.fileSignalService.getSignals<EntrySignal>(this.fileName);
+  }
+
+  async clearEntrySignals(): Promise<void> {
+    await this.fileSignalService.clearSignals(this.fileName);
+    this.logger.log('Cleared all entry signals');
+  }
+}

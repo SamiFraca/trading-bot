@@ -91,8 +91,32 @@
   },
   {
     "event": "TREND_CHANGE",
-    "date": "13/1/2026, 23:20:17",
+    "date": "1/14/2026, 12:29:42 PM",
     "trend": "BEARISH",
-    "price": 90629.5
+    "price": 90495.1
+  },
+  {
+    "event": "TREND_CHANGE",
+    "date": "1/14/2026, 12:29:42 PM",
+    "trend": "BULLISH",
+    "price": 94951.2
+  },
+  {
+    "event": "TREND_CHANGE",
+    "date": "1/14/2026, 12:36:37 PM",
+    "trend": "BEARISH",
+    "price": 90596.6
+  },
+  {
+    "event": "TREND_CHANGE",
+    "date": "1/14/2026, 12:45:01 PM",
+    "trend": "BULLISH",
+    "price": 94891.2
+  },
+  {
+    "event": "TREND_CHANGE",
+    "date": "1/14/2026, 12:47:44 PM",
+    "trend": "BEARISH",
+    "price": 90645
   }
 ]

@@ -2,6 +2,20 @@
 
 A NestJS-based cryptocurrency trading bot that connects to Binance Futures Testnet for real-time market data analysis and trend detection.
 
+## Important Commands
+
+Clear trend signals:
+
+bash
+curl -X DELETE http://localhost:3000/trend/signals
+
+Clear entry signals:
+
+bash
+curl -X DELETE http://localhost:3000/trend/entry-signals
+
+
+
 ## 🚀 Features
 
 - **Real-time WebSocket Connection**: Connects to Binance Futures Testnet for live BTC/USDT data
