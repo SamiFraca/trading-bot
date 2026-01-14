@@ -21,15 +21,13 @@ type EntrySignalStats = {
   signalsEmitted: number;
   lastEvaluationAt: string | null;
   lastSignalAt: string | null;
-  lastSignal:
-    | {
-        entry: number;
-        stop: number;
-        rr: number;
-        target: number;
-        state: string;
-      }
-    | null;
+  lastSignal: {
+    entry: number;
+    stop: number;
+    rr: number;
+    target: number;
+    state: string;
+  } | null;
   lastRejection: string | null;
 };
 
