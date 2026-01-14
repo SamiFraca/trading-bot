@@ -36,6 +36,7 @@ export class TrendDetectorService {
   private readonly logger = new Logger(TrendDetectorService.name);
   private readonly EMA_PERIOD = 200;
   private previousTrend: Trend | null = null;
+  private lastProcessedClosedTimestamp: number | null = null;
   private readonly traceEntryLogs = process.env.TRACE_ENTRY_LOGS === 'true';
   private readonly entrySignalStats: EntrySignalStats = {
     evaluations: 0,
@@ -65,18 +66,19 @@ export class TrendDetectorService {
 
   detectTrend(): Trend {
     const candles = this.candleBuilderService.getCandles();
+    const closedCandles = candles.filter((candle) => candle.isClosed);
 
-    if (candles.length < this.EMA_PERIOD) {
+    if (closedCandles.length < this.EMA_PERIOD) {
       this.logger.warn(
-        `Not enough candles for EMA${this.EMA_PERIOD} calculation. Need ${this.EMA_PERIOD}, have ${candles.length}`,
+        `Not enough closed candles for EMA${this.EMA_PERIOD} calculation. Need ${this.EMA_PERIOD}, have ${closedCandles.length}`,
       );
       return 'NEUTRAL';
     }
 
-    const latestCandle = candles[candles.length - 1];
-    const ema200 = this.emaService.getLatestEMA(candles, this.EMA_PERIOD);
+    const latestCandle = closedCandles[closedCandles.length - 1];
+    const ema200 = this.emaService.getLatestEMA(closedCandles, this.EMA_PERIOD);
     const ema200Values = this.emaService.calculateEMAArray(
-      candles,
+      closedCandles,
       this.EMA_PERIOD,
     );
 
@@ -113,12 +115,68 @@ export class TrendDetectorService {
     return { ...this.entrySignalStats };
   }
 
+  getEmaDebugInfo(
+    periods: number[] = [20, 50, 200],
+    closedOnly = true,
+  ): {
+    periods: number[];
+    closedOnly: boolean;
+    candleCount: number;
+    usedCandleCount: number;
+    order: 'ASC' | 'DESC' | 'UNKNOWN';
+    latestCandle: {
+      timestamp: number;
+      close: number;
+      isClosed: boolean;
+    } | null;
+    emas: Record<string, number | null>;
+  } {
+    const candles = this.candleBuilderService.getCandles();
+    const usedCandles = closedOnly
+      ? candles.filter((candle) => candle.isClosed)
+      : candles;
+    const order =
+      candles.length < 2
+        ? 'UNKNOWN'
+        : candles[0].timestamp <= candles[candles.length - 1].timestamp
+          ? 'ASC'
+          : 'DESC';
+    const latestCandle =
+      usedCandles.length > 0 ? usedCandles[usedCandles.length - 1] : null;
+
+    return {
+      periods,
+      closedOnly,
+      candleCount: candles.length,
+      usedCandleCount: usedCandles.length,
+      order,
+      latestCandle: latestCandle
+        ? {
+            timestamp: latestCandle.timestamp,
+            close: latestCandle.close,
+            isClosed: latestCandle.isClosed,
+          }
+        : null,
+      emas: this.emaService.calculateMultipleEMAs(usedCandles, periods),
+    };
+  }
+
   async logTrend(): Promise<void> {
     const candles = this.candleBuilderService.getCandles();
+    const closedCandles = candles.filter((candle) => candle.isClosed);
+    if (closedCandles.length === 0) {
+      return;
+    }
+    const latestCandle = closedCandles[closedCandles.length - 1];
+    if (this.lastProcessedClosedTimestamp === latestCandle.timestamp) {
+      return;
+    }
+    this.lastProcessedClosedTimestamp = latestCandle.timestamp;
     const trend = this.detectTrend();
     const currentPrice =
-      candles.length > 0 ? candles[candles.length - 1].close : 0;
-    const latestCandle = candles[candles.length - 1];
+      closedCandles.length > 0
+        ? closedCandles[closedCandles.length - 1].close
+        : 0;
 
     this.entrySignalStats.evaluations += 1;
     this.entrySignalStats.lastEvaluationAt = new Date().toISOString();
@@ -145,15 +203,24 @@ export class TrendDetectorService {
     }
 
     // Update market state
-    this.marketStateService.updateState(candles);
+    this.marketStateService.updateState(closedCandles);
 
     // Validate pullback conditions
     const pullbackValidation =
-      this.pullbackValidatorService.validatePullback(candles);
+      this.pullbackValidatorService.validatePullback(closedCandles);
 
     // Detect break of structure
     const bosDetection =
       this.breakOfStructureService.detectBreakOfStructure(candles);
+
+    if (this.traceEntryLogs) {
+      this.logger.log(
+        `[EntryTrace] BOS break: ${bosDetection.isBreak} | swingHigh: ${bosDetection.swingHigh?.price ?? 'none'} | breakAmount: ${bosDetection.breakAmount.toFixed(2)}`,
+      );
+      this.logger.log(
+        `[EntryTrace] Pullback valid: ${pullbackValidation.isValid} | touch20/50: ${pullbackValidation.isTouchingEMA20or50} | above50: ${pullbackValidation.isAboveEMA50} | above200: ${pullbackValidation.isAboveEMA200}`,
+      );
+    }
 
     if (bosDetection.isBreak && bosDetection.swingHigh) {
       this.entrySignalStats.bosBreaks += 1;
@@ -170,7 +237,7 @@ export class TrendDetectorService {
       bosDetection.swingHigh
     ) {
       const entrySignal = this.entrySignalService.calculateEntrySignal(
-        candles,
+        closedCandles,
         bosDetection.swingHigh.price,
       );
       if (entrySignal) {
@@ -220,6 +287,11 @@ export class TrendDetectorService {
           );
         }
       } else {
+        if (this.traceEntryLogs) {
+          this.logger.log(
+            '[EntryTrace] Entry signal not calculated (insufficient data or EMA)',
+          );
+        }
         this.entrySignalStats.entrySignalNull += 1;
       }
     }
@@ -243,8 +315,9 @@ export class TrendDetectorService {
     isEMARising: boolean;
   } {
     const candles = this.candleBuilderService.getCandles();
+    const closedCandles = candles.filter((candle) => candle.isClosed);
 
-    if (candles.length === 0) {
+    if (closedCandles.length === 0) {
       return {
         trend: 'NEUTRAL',
         ema200: null,
@@ -254,10 +327,10 @@ export class TrendDetectorService {
       };
     }
 
-    const latestCandle = candles[candles.length - 1];
-    const ema200 = this.emaService.getLatestEMA(candles, this.EMA_PERIOD);
+    const latestCandle = closedCandles[closedCandles.length - 1];
+    const ema200 = this.emaService.getLatestEMA(closedCandles, this.EMA_PERIOD);
     const ema200Values = this.emaService.calculateEMAArray(
-      candles,
+      closedCandles,
       this.EMA_PERIOD,
     );
 
@@ -283,8 +356,9 @@ export class TrendDetectorService {
     emaPeriod: number;
   } {
     const candles = this.candleBuilderService.getCandles();
+    const closedCandles = candles.filter((candle) => candle.isClosed);
 
-    if (candles.length < emaPeriod) {
+    if (closedCandles.length < emaPeriod) {
       return {
         trend: 'NEUTRAL',
         ema: null,
@@ -295,9 +369,12 @@ export class TrendDetectorService {
       };
     }
 
-    const latestCandle = candles[candles.length - 1];
-    const ema = this.emaService.getLatestEMA(candles, emaPeriod);
-    const emaValues = this.emaService.calculateEMAArray(candles, emaPeriod);
+    const latestCandle = closedCandles[closedCandles.length - 1];
+    const ema = this.emaService.getLatestEMA(closedCandles, emaPeriod);
+    const emaValues = this.emaService.calculateEMAArray(
+      closedCandles,
+      emaPeriod,
+    );
 
     if (!ema || emaValues.length < 2) {
       return {

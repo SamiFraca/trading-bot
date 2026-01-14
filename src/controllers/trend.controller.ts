@@ -36,6 +36,27 @@ export class TrendController {
     return this.trendDetectorService.getTrendWithCustomEMA(periodNum);
   }
 
+  @Get('ema-debug')
+  getEmaDebugInfo(
+    @Query('periods') periods?: string,
+    @Query('closedOnly') closedOnly?: string,
+  ) {
+    const parsedPeriods = periods
+      ? periods
+          .split(',')
+          .map((value) => Number.parseInt(value.trim(), 10))
+          .filter((value) => !Number.isNaN(value) && value > 0)
+      : undefined;
+    const useClosedOnly = closedOnly
+      ? closedOnly.toLowerCase() !== 'false'
+      : true;
+
+    return this.trendDetectorService.getEmaDebugInfo(
+      parsedPeriods,
+      useClosedOnly,
+    );
+  }
+
   @Get('signals')
   async getSignals() {
     const signals = await this.signalEmitterService.getSignals();

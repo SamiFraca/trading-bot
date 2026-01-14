@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Candle } from '../interfaces/candle.interface';
 import { EmaService } from './ema.service';
 
@@ -14,12 +14,11 @@ export interface PullbackValidation {
 
 @Injectable()
 export class PullbackValidatorService {
-  private readonly logger = new Logger(PullbackValidatorService.name);
-
   constructor(private readonly emaService: EmaService) {}
 
   validatePullback(candles: Candle[]): PullbackValidation {
-    if (candles.length < 200) {
+    const closedCandles = candles.filter((candle) => candle.isClosed);
+    if (closedCandles.length < 200) {
       return {
         isTouchingEMA20or50: false,
         isAboveEMA50: false,
@@ -31,12 +30,12 @@ export class PullbackValidatorService {
       };
     }
 
-    const latestCandle = candles[candles.length - 1];
+    const latestCandle = closedCandles[closedCandles.length - 1];
     const price = latestCandle.close;
 
-    const ema20 = this.emaService.calculateEMA(candles, 20);
-    const ema50 = this.emaService.calculateEMA(candles, 50);
-    const ema200 = this.emaService.calculateEMA(candles, 200);
+    const ema20 = this.emaService.calculateEMA(closedCandles, 20);
+    const ema50 = this.emaService.calculateEMA(closedCandles, 50);
+    const ema200 = this.emaService.calculateEMA(closedCandles, 200);
 
     if (!ema20 || !ema50 || !ema200) {
       return {

@@ -6,7 +6,7 @@ import { CandleRepository } from '../repositories/candle.repository';
 export class CandleBuilderService implements OnModuleInit {
   private readonly logger = new Logger(CandleBuilderService.name);
   private candles: Candle[] = [];
-  private readonly MAX_CANDLES = 250;
+  private readonly MAX_CANDLES = 1500;
 
   constructor(private readonly candleRepository: CandleRepository) {}
 
