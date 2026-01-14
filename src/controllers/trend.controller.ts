@@ -53,6 +53,11 @@ export class TrendController {
     return { total: signals.length, signals };
   }
 
+  @Get('entry-signals/stats')
+  getEntrySignalStats() {
+    return this.trendDetectorService.getEntrySignalStats();
+  }
+
   @Post('entry-signals/test')
   async createTestEntrySignal(
     @Body()
@@ -87,12 +92,7 @@ export class TrendController {
   @Post('entry-signals/test-alert')
   async sendTestEntrySignalAlert(
     @Body()
-    body?: {
-      entry?: number;
-      stop?: number;
-      rr?: number;
-      price?: number;
-    },
+    body?: { entry?: number; stop?: number; rr?: number; price?: number },
   ) {
     const entry = body?.entry ?? 92064;
     const stop = body?.stop ?? 91250;

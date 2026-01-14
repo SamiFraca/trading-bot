@@ -23,18 +23,20 @@ export class CandleBuilderService implements OnModuleInit {
         this.MAX_CANDLES,
       );
 
-      // Convert database candles to interface format
-      this.candles = dbCandles.map((dbCandle) => ({
-        timestamp: Number(dbCandle.timestamp),
-        open: Number(dbCandle.open),
-        high: Number(dbCandle.high),
-        low: Number(dbCandle.low),
-        close: Number(dbCandle.close),
-        volume: Number(dbCandle.volume),
-        isClosed: dbCandle.isClosed,
-        interval: dbCandle.interval || '15m',
-        symbol: dbCandle.symbol || 'BTCUSDT',
-      }));
+      // Convert database candles to interface format (store oldest-first)
+      this.candles = dbCandles
+        .map((dbCandle) => ({
+          timestamp: Number(dbCandle.timestamp),
+          open: Number(dbCandle.open),
+          high: Number(dbCandle.high),
+          low: Number(dbCandle.low),
+          close: Number(dbCandle.close),
+          volume: Number(dbCandle.volume),
+          isClosed: dbCandle.isClosed,
+          interval: dbCandle.interval || '15m',
+          symbol: dbCandle.symbol || 'BTCUSDT',
+        }))
+        .sort((a, b) => a.timestamp - b.timestamp);
 
       this.logger.log(`Loaded ${this.candles.length} candles from database`);
     } catch (error) {
@@ -60,8 +62,17 @@ export class CandleBuilderService implements OnModuleInit {
       this.candles[existingIndex] = candle;
       // this.logger.debug(`Updated candle at timestamp ${candle.timestamp}`);
     } else {
-      // Add new candle
-      this.candles.push(candle);
+      // Insert new candle in timestamp order (oldest-first)
+      const insertIndex = this.candles.findIndex(
+        (c) => c.timestamp > candle.timestamp,
+      );
+
+      if (insertIndex === -1) {
+        this.candles.push(candle);
+      } else {
+        this.candles.splice(insertIndex, 0, candle);
+      }
+
       this.logger.debug(`Added new candle at timestamp ${candle.timestamp}`);
 
       // Maintain only last 200 candles in memory

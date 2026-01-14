@@ -11,11 +11,46 @@ import { SignalEmitterService } from './signal-emitter.service';
 
 export type Trend = 'BULLISH' | 'BEARISH' | 'NEUTRAL';
 
+type EntrySignalStats = {
+  evaluations: number;
+  bosBreaks: number;
+  pullbackValid: number;
+  entrySignalCalculated: number;
+  entrySignalNull: number;
+  riskValid: number;
+  signalsEmitted: number;
+  lastEvaluationAt: string | null;
+  lastSignalAt: string | null;
+  lastSignal:
+    | {
+        entry: number;
+        stop: number;
+        rr: number;
+        target: number;
+        state: string;
+      }
+    | null;
+  lastRejection: string | null;
+};
+
 @Injectable()
 export class TrendDetectorService {
   private readonly logger = new Logger(TrendDetectorService.name);
   private readonly EMA_PERIOD = 200;
   private previousTrend: Trend | null = null;
+  private readonly entrySignalStats: EntrySignalStats = {
+    evaluations: 0,
+    bosBreaks: 0,
+    pullbackValid: 0,
+    entrySignalCalculated: 0,
+    entrySignalNull: 0,
+    riskValid: 0,
+    signalsEmitted: 0,
+    lastEvaluationAt: null,
+    lastSignalAt: null,
+    lastSignal: null,
+    lastRejection: null,
+  };
 
   constructor(
     private readonly alertService: AlertService,
@@ -75,11 +110,30 @@ export class TrendDetectorService {
     }
   }
 
+  getEntrySignalStats(): EntrySignalStats {
+    return { ...this.entrySignalStats };
+  }
+
   async logTrend(): Promise<void> {
     const candles = this.candleBuilderService.getCandles();
     const trend = this.detectTrend();
     const currentPrice =
       candles.length > 0 ? candles[candles.length - 1].close : 0;
+
+    this.entrySignalStats.evaluations += 1;
+    this.entrySignalStats.lastEvaluationAt = new Date().toISOString();
+
+    if (this.entrySignalStats.evaluations === 1 && candles.length > 1) {
+      const firstCandle = candles[0];
+      const lastCandle = candles[candles.length - 1];
+      const order =
+        firstCandle.timestamp >= lastCandle.timestamp
+          ? 'DESC (newest-first)'
+          : 'ASC (oldest-first)';
+      this.logger.log(
+        `Candle order check | first: ${new Date(firstCandle.timestamp).toISOString()} | last: ${new Date(lastCandle.timestamp).toISOString()} | order: ${order}`,
+      );
+    }
 
     // Update market state
     this.marketStateService.updateState(candles);
@@ -92,6 +146,14 @@ export class TrendDetectorService {
     const bosDetection =
       this.breakOfStructureService.detectBreakOfStructure(candles);
 
+    if (bosDetection.isBreak && bosDetection.swingHigh) {
+      this.entrySignalStats.bosBreaks += 1;
+    }
+
+    if (pullbackValidation.isValid) {
+      this.entrySignalStats.pullbackValid += 1;
+    }
+
     // Check for entry signal: break of structure + valid pullback
     if (
       bosDetection.isBreak &&
@@ -103,6 +165,7 @@ export class TrendDetectorService {
         bosDetection.swingHigh.price,
       );
       if (entrySignal) {
+        this.entrySignalStats.entrySignalCalculated += 1;
         // Validate risk before emitting signal
         const riskValidation = this.riskCalculatorService.calculateRisk(
           entrySignal.entry,
@@ -111,11 +174,24 @@ export class TrendDetectorService {
         );
 
         if (riskValidation.isValid) {
+          this.entrySignalStats.riskValid += 1;
+          this.entrySignalStats.signalsEmitted += 1;
           this.logger.log(
             ` Risk Approved | Position: ${riskValidation.positionSize} | Max Loss: $${riskValidation.maxLoss}`,
           );
           this.entrySignalService.emitEntrySignal(entrySignal);
           const marketState = this.marketStateService.getStateInfo();
+          this.entrySignalStats.lastSignalAt = new Date().toISOString();
+          this.entrySignalStats.lastSignal = {
+            entry: entrySignal.entry,
+            stop: entrySignal.stop,
+            rr: entrySignal.rr,
+            target:
+              currentPrice +
+              (entrySignal.entry - entrySignal.stop) * entrySignal.rr,
+            state: marketState.currentState,
+          };
+          this.entrySignalStats.lastRejection = null;
           await this.alertService.sendEntrySignalAlert(
             entrySignal.entry,
             entrySignal.stop,
@@ -127,11 +203,15 @@ export class TrendDetectorService {
             marketState.currentState,
           );
         } else {
+          this.entrySignalStats.lastRejection =
+            riskValidation.rejectionReason || 'Unknown risk rejection';
           this.logger.warn(` Risk Rejected: ${riskValidation.rejectionReason}`);
           await this.alertService.sendRiskAlert(
             riskValidation.rejectionReason || 'Unknown risk rejection',
           );
         }
+      } else {
+        this.entrySignalStats.entrySignalNull += 1;
       }
     }
 
