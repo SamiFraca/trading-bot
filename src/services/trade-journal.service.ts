@@ -207,10 +207,10 @@ export class TradeJournalService {
       totalPnL: parseFloat(totalPnL.toFixed(2)),
       averagePnL: parseFloat((totalPnL / closedTrades.length).toFixed(2)),
       largestWin: parseFloat(
-        (Math.max(...wins.map((t) => t.pnl || 0), 0)).toFixed(2),
+        Math.max(...wins.map((t) => t.pnl || 0), 0).toFixed(2),
       ),
       largestLoss: parseFloat(
-        (Math.min(...losses.map((t) => t.pnl || 0), 0)).toFixed(2),
+        Math.min(...losses.map((t) => t.pnl || 0), 0).toFixed(2),
       ),
       profitFactor: lossPnL > 0 ? parseFloat((winPnL / lossPnL).toFixed(2)) : 0,
     };
