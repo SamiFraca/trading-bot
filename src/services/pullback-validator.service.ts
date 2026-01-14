@@ -14,7 +14,6 @@ export interface PullbackValidation {
 
 @Injectable()
 export class PullbackValidatorService {
-  private readonly logger = new Logger(PullbackValidatorService.name);
 
   constructor(private readonly emaService: EmaService) {}
 
