@@ -73,7 +73,7 @@ export class BreakOfStructureService {
     // Pick the strongest swing (highest price)
     if (validSwings.length > 0) {
       const strongestSwing = validSwings.reduce((max, swing) =>
-        swing.price > max.price ? swing : max
+        swing.price > max.price ? swing : max,
       );
 
       this.lastSwingHigh = {
