@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Post, Query } from '@nestjs/common';
 import { AlertService } from '../services/alert.service';
 import { EntrySignalService } from '../services/entry-signal.service';
-import { MarketStateService } from '../services/market-state.service';
+import { MarketDataService } from '../services/market-data.service';
 import { SignalEmitterService } from '../services/signal-emitter.service';
 import { TrendDetectorService } from '../services/trend-detector.service';
 
@@ -9,7 +9,7 @@ import { TrendDetectorService } from '../services/trend-detector.service';
 export class TrendController {
   constructor(
     private readonly trendDetectorService: TrendDetectorService,
-    private readonly marketStateService: MarketStateService,
+    private readonly marketDataService: MarketDataService,
     private readonly entrySignalService: EntrySignalService,
     private readonly signalEmitterService: SignalEmitterService,
     private readonly alertService: AlertService,
@@ -34,6 +34,11 @@ export class TrendController {
     }
 
     return this.trendDetectorService.getTrendWithCustomEMA(periodNum);
+  }
+
+  @Get('market-overview')
+  getMarketOverview() {
+    return this.trendDetectorService.getMarketOverview();
   }
 
   @Get('ema-debug')
@@ -65,7 +70,7 @@ export class TrendController {
 
   @Get('state')
   getMarketState() {
-    return this.marketStateService.getStateInfo();
+    return this.marketDataService.getStateInfo();
   }
 
   @Get('entry-signals')

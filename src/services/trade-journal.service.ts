@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { FileSignalService } from './file-signal.service';
-import { MarketStateService } from './market-state.service';
+import { MarketDataService } from './market-data.service';
 
 export type TradeResult = 'WIN' | 'LOSS' | 'BREAKEVEN';
 export type TradeStatus = 'PENDING' | 'CLOSED' | 'CANCELLED';
@@ -32,7 +32,7 @@ export class TradeJournalService {
 
   constructor(
     private readonly fileSignalService: FileSignalService,
-    private readonly marketStateService: MarketStateService,
+    private readonly marketDataService: MarketDataService,
   ) {}
 
   async createTradeEntry(
@@ -46,7 +46,7 @@ export class TradeJournalService {
   ): Promise<TradeJournalEntry> {
     this.tradeCounter++;
     const tradeId = `trade_${Date.now()}_${this.tradeCounter}`;
-    const marketState = this.marketStateService.getStateInfo();
+    const marketState = this.marketDataService.getStateInfo();
 
     const tradeEntry: TradeJournalEntry = {
       id: tradeId,

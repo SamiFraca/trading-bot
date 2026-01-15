@@ -7,12 +7,10 @@ import {
 import { CandleBuilderService } from './candle-builder.service';
 import { EmaService } from './ema.service';
 import { EntrySignalService } from './entry-signal.service';
-import { MarketStateService } from './market-state.service';
+import { MarketDataService, Trend } from './market-data.service';
 import { PullbackValidatorService } from './pullback-validator.service';
 import { RiskCalculatorService } from './risk-calculator.service';
 import { SignalEmitterService } from './signal-emitter.service';
-
-export type Trend = 'BULLISH' | 'BEARISH' | 'NEUTRAL';
 
 type EntrySignalStats = {
   evaluations: number;
@@ -70,7 +68,7 @@ export class TrendDetectorService {
     private readonly candleBuilderService: CandleBuilderService,
     private readonly emaService: EmaService,
     private readonly entrySignalService: EntrySignalService,
-    private readonly marketStateService: MarketStateService,
+    private readonly marketDataService: MarketDataService,
     private readonly pullbackValidatorService: PullbackValidatorService,
     private readonly riskCalculatorService: RiskCalculatorService,
     private readonly signalEmitterService: SignalEmitterService,
@@ -125,6 +123,30 @@ export class TrendDetectorService {
 
   getEntrySignalStats(): EntrySignalStats {
     return { ...this.entrySignalStats };
+  }
+
+  getMarketOverview() {
+    // Delegate to MarketDataService
+    const candles = this.candleBuilderService.getCandles();
+    const closedCandles = candles.filter((candle) => candle.isClosed);
+    
+    const activeBosLatch = this.bosLatch;
+    const candlesSinceBos = activeBosLatch
+      ? closedCandles.length - 1 - activeBosLatch.activatedAtCandleIndex
+      : null;
+    const isBosLatchReadyForEntry =
+      activeBosLatch !== null &&
+      candlesSinceBos !== null &&
+      candlesSinceBos >= this.BOS_LATCH_MIN_CANDLES_BEFORE_ENTRY;
+
+    return this.marketDataService.getMarketOverview(
+      () => this.detectTrend(),
+      {
+        isActive: activeBosLatch !== null,
+        candlesSinceBos,
+        isReadyForEntry: isBosLatchReadyForEntry,
+      },
+    );
   }
 
   getEmaDebugInfo(
@@ -212,7 +234,7 @@ export class TrendDetectorService {
     }
 
     // Update market state
-    this.marketStateService.updateState(closedCandles);
+    this.marketDataService.updateState(closedCandles);
 
     // Validate pullback conditions
     const pullbackValidation =
@@ -293,7 +315,7 @@ export class TrendDetectorService {
             ` Risk Approved | Position: ${riskValidation.positionSize} | Max Loss: $${riskValidation.maxLoss}`,
           );
           this.entrySignalService.emitEntrySignal(entrySignal);
-          const marketState = this.marketStateService.getStateInfo();
+          const marketState = this.marketDataService.getStateInfo();
           this.entrySignalStats.lastSignalAt = new Date().toUTCString();
           this.entrySignalStats.lastSignal = {
             entry: entrySignal.entry,

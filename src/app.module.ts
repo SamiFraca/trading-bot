@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule } from '@nestjs/config'; // Import ConfigModule
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { databaseConfig } from './config/database.config';
 import { AlertController } from './controllers/alert.controller';
 import { AppController } from './controllers/app.controller';
@@ -20,7 +20,7 @@ import { CandleBuilderService } from './services/candle-builder.service';
 import { EmaService } from './services/ema.service';
 import { EntrySignalService } from './services/entry-signal.service';
 import { FileSignalService } from './services/file-signal.service';
-import { MarketStateService } from './services/market-state.service';
+import { MarketDataService } from './services/market-data.service';
 import { PullbackValidatorService } from './services/pullback-validator.service';
 import { RiskCalculatorService } from './services/risk-calculator.service';
 import { RiskConfigService } from './services/risk-config.service';
@@ -58,7 +58,7 @@ import { TrendDetectorService } from './services/trend-detector.service';
     EmaService,
     EntrySignalService,
     FileSignalService,
-    MarketStateService,
+    MarketDataService,
     PullbackValidatorService,
     RiskCalculatorService,
     RiskConfigService,
