@@ -6,6 +6,7 @@ export interface RiskConfig {
   minRRRatio: number;
   maxStopWidthPercentOfPrice: number;
   dailyLossLimitPercent: number;
+  atrStopMultiplier: number;
 }
 
 @Injectable()
@@ -17,6 +18,7 @@ export class RiskConfigService {
     minRRRatio: 2,
     maxStopWidthPercentOfPrice: 5,
     dailyLossLimitPercent: 2,
+    atrStopMultiplier: 1.5,
   };
 
   getConfig(): RiskConfig {
@@ -72,5 +74,14 @@ export class RiskConfigService {
     }
     this.config.dailyLossLimitPercent = percent;
     this.logger.log(`Daily loss limit set to: ${percent}%`);
+  }
+
+  setAtrStopMultiplier(multiplier: number): void {
+    if (multiplier <= 0 || multiplier > 5) {
+      this.logger.warn('ATR stop multiplier must be between 0 and 5');
+      return;
+    }
+    this.config.atrStopMultiplier = multiplier;
+    this.logger.log(`ATR stop multiplier set to: ${multiplier}x`);
   }
 }

@@ -21,6 +21,7 @@ type EntrySignalStats = {
   entrySignalNull: number;
   riskValid: number;
   signalsEmitted: number;
+  timeFilterRejections: number;
   lastEvaluationAt: string | null;
   lastSignalAt: string | null;
   lastSignal: {
@@ -57,6 +58,7 @@ export class TrendDetectorService {
     entrySignalNull: 0,
     riskValid: 0,
     signalsEmitted: 0,
+    timeFilterRejections: 0,
     lastEvaluationAt: null,
     lastSignalAt: null,
     lastSignal: null,
@@ -302,6 +304,10 @@ export class TrendDetectorService {
         this.logger.log(
           `[EntryTrace] Outside trading hours: ${sessionInfo.currentSession || 'None'} (UTC Hour: ${sessionInfo.utcHour})`,
         );
+      }
+      // Track time filter rejections only when other conditions are met
+      if (isBosLatchReadyForEntry && pullbackValidation.isValid) {
+        this.entrySignalStats.timeFilterRejections += 1;
       }
     }
 
