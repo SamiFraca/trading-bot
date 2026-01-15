@@ -131,7 +131,7 @@ export class TrendDetectorService {
     // Delegate to MarketDataService
     const candles = this.candleBuilderService.getCandles();
     const closedCandles = candles.filter((candle) => candle.isClosed);
-    
+
     const activeBosLatch = this.bosLatch;
     const candlesSinceBos = activeBosLatch
       ? closedCandles.length - 1 - activeBosLatch.activatedAtCandleIndex
@@ -141,14 +141,11 @@ export class TrendDetectorService {
       candlesSinceBos !== null &&
       candlesSinceBos >= this.BOS_LATCH_MIN_CANDLES_BEFORE_ENTRY;
 
-    return this.marketDataService.getMarketOverview(
-      () => this.detectTrend(),
-      {
-        isActive: activeBosLatch !== null,
-        candlesSinceBos,
-        isReadyForEntry: isBosLatchReadyForEntry,
-      },
-    );
+    return this.marketDataService.getMarketOverview(() => this.detectTrend(), {
+      isActive: activeBosLatch !== null,
+      candlesSinceBos,
+      isReadyForEntry: isBosLatchReadyForEntry,
+    });
   }
 
   getEmaDebugInfo(
@@ -293,8 +290,12 @@ export class TrendDetectorService {
       candlesSinceBos >= this.BOS_LATCH_MIN_CANDLES_BEFORE_ENTRY;
 
     // Check time-of-day filter
-    const isWithinTradingHours = this.timeFilterService.isWithinTradingHours(latestCandle.timestamp);
-    const sessionInfo = this.timeFilterService.getSessionInfo(latestCandle.timestamp);
+    const isWithinTradingHours = this.timeFilterService.isWithinTradingHours(
+      latestCandle.timestamp,
+    );
+    const sessionInfo = this.timeFilterService.getSessionInfo(
+      latestCandle.timestamp,
+    );
 
     if (!isWithinTradingHours) {
       if (this.traceEntryLogs) {
@@ -311,9 +312,8 @@ export class TrendDetectorService {
       activeBosLatch &&
       isWithinTradingHours
     ) {
-      const entrySignal = this.entrySignalService.calculateEntrySignal(
-        closedCandles,
-      );
+      const entrySignal =
+        this.entrySignalService.calculateEntrySignal(closedCandles);
       if (entrySignal) {
         this.entrySignalStats.entrySignalCalculated += 1;
         // Validate risk before emitting signal

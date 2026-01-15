@@ -35,14 +35,19 @@ export class BreakOfStructureService {
 
     // Find swing high: look back 10 candles for the highest point
     // that is higher than surrounding candles (local maximum)
-    for (let i = candles.length - 2; i >= candles.length - this.SWING_LOOKBACK && i > 0; i--) {
+    for (
+      let i = candles.length - 2;
+      i >= candles.length - this.SWING_LOOKBACK && i > 0;
+      i--
+    ) {
       const candidateCandle = candles[i];
       const isLocalMaximum = this.isLocalMaximum(candles, i);
-      
+
       if (isLocalMaximum) {
         // Check minimum swing distance (0.5% of price)
-        const minSwingDistance = candidateCandle.high * (this.MIN_SWING_DISTANCE_PERCENT / 100);
-        const swingDistance = this.lastSwingHigh 
+        const minSwingDistance =
+          candidateCandle.high * (this.MIN_SWING_DISTANCE_PERCENT / 100);
+        const swingDistance = this.lastSwingHigh
           ? Math.abs(candidateCandle.high - this.lastSwingHigh.price)
           : minSwingDistance + 1;
 

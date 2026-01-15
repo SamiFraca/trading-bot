@@ -25,9 +25,7 @@ export class EntrySignalService {
     private readonly fileSignalService: FileSignalService,
   ) {}
 
-  calculateEntrySignal(
-    candles: Candle[],
-  ): EntrySignal | null {
+  calculateEntrySignal(candles: Candle[]): EntrySignal | null {
     if (candles.length < 200) {
       return null;
     }
@@ -43,15 +41,15 @@ export class EntrySignalService {
 
     // Stop loss is placed using ATR (1.5x ATR below entry)
     const atrMultiplier = 1.5;
-    const stop = entry - (atr * atrMultiplier);
+    const stop = entry - atr * atrMultiplier;
 
     // Calculate risk and reward
     const risk = entry - stop;
-    
+
     // Target is calculated as entry + (risk * target multiplier)
     // Using 2R as minimum target for long positions
     const targetMultiplier = 2;
-    const target = entry + (risk * targetMultiplier);
+    const target = entry + risk * targetMultiplier;
     const reward = target - entry;
 
     // RR ratio: reward / risk

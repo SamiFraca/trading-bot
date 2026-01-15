@@ -26,8 +26,11 @@ export class TimeFilterService {
     const date = new Date(timestamp);
     const utcHour = date.getUTCHours();
 
-    const isLondonSession = utcHour >= this.LONDON_SESSION.startHour && utcHour < this.LONDON_SESSION.endHour;
-    const isNYSession = utcHour >= this.NY_SESSION.startHour && utcHour < this.NY_SESSION.endHour;
+    const isLondonSession =
+      utcHour >= this.LONDON_SESSION.startHour &&
+      utcHour < this.LONDON_SESSION.endHour;
+    const isNYSession =
+      utcHour >= this.NY_SESSION.startHour && utcHour < this.NY_SESSION.endHour;
 
     const isValid = isLondonSession || isNYSession;
 
@@ -44,11 +47,17 @@ export class TimeFilterService {
     const date = new Date(timestamp);
     const utcHour = date.getUTCHours();
 
-    if (utcHour >= this.LONDON_SESSION.startHour && utcHour < this.LONDON_SESSION.endHour) {
+    if (
+      utcHour >= this.LONDON_SESSION.startHour &&
+      utcHour < this.LONDON_SESSION.endHour
+    ) {
       return this.LONDON_SESSION.name;
     }
 
-    if (utcHour >= this.NY_SESSION.startHour && utcHour < this.NY_SESSION.endHour) {
+    if (
+      utcHour >= this.NY_SESSION.startHour &&
+      utcHour < this.NY_SESSION.endHour
+    ) {
       return this.NY_SESSION.name;
     }
 
