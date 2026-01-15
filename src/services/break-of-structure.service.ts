@@ -35,29 +35,55 @@ export class BreakOfStructureService {
 
     // Find swing high: look back 10 candles for the highest point
     // that is higher than surrounding candles (local maximum)
-    for (let i = candles.length - 2; i >= candles.length - this.SWING_LOOKBACK && i > 0; i--) {
+    // Collect all valid swings, then pick the strongest (highest price)
+    const validSwings: Array<{
+      price: number;
+      timestamp: number;
+      candleIndex: number;
+      distance: number;
+    }> = [];
+
+    for (
+      let i = candles.length - 2;
+      i >= candles.length - this.SWING_LOOKBACK && i > 0;
+      i--
+    ) {
       const candidateCandle = candles[i];
       const isLocalMaximum = this.isLocalMaximum(candles, i);
-      
+
       if (isLocalMaximum) {
         // Check minimum swing distance (0.5% of price)
-        const minSwingDistance = candidateCandle.high * (this.MIN_SWING_DISTANCE_PERCENT / 100);
-        const swingDistance = this.lastSwingHigh 
+        const minSwingDistance =
+          candidateCandle.high * (this.MIN_SWING_DISTANCE_PERCENT / 100);
+        const swingDistance = this.lastSwingHigh
           ? Math.abs(candidateCandle.high - this.lastSwingHigh.price)
           : minSwingDistance + 1;
 
         if (swingDistance >= minSwingDistance) {
-          this.lastSwingHigh = {
+          validSwings.push({
             price: candidateCandle.high,
             timestamp: candidateCandle.timestamp,
             candleIndex: i,
-          };
-          this.logger.log(
-            `📍 New Swing High detected: ${candidateCandle.high.toFixed(2)} at index ${i} (distance: ${swingDistance.toFixed(2)})`,
-          );
-          break;
+            distance: swingDistance,
+          });
         }
       }
+    }
+
+    // Pick the strongest swing (highest price)
+    if (validSwings.length > 0) {
+      const strongestSwing = validSwings.reduce((max, swing) =>
+        swing.price > max.price ? swing : max
+      );
+
+      this.lastSwingHigh = {
+        price: strongestSwing.price,
+        timestamp: strongestSwing.timestamp,
+        candleIndex: strongestSwing.candleIndex,
+      };
+      this.logger.log(
+        `📍 New Swing High detected: ${strongestSwing.price.toFixed(2)} at index ${strongestSwing.candleIndex} (distance: ${strongestSwing.distance.toFixed(2)}, ${validSwings.length} candidates)`,
+      );
     }
 
     // Check if current candle closes above the last swing high

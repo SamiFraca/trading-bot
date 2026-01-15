@@ -3,6 +3,7 @@ import { Candle } from '../interfaces/candle.interface';
 import { AtrService } from './atr.service';
 import { EmaService } from './ema.service';
 import { FileSignalService } from './file-signal.service';
+import { RiskConfigService } from './risk-config.service';
 
 export interface EntrySignal {
   event: string;
@@ -23,6 +24,7 @@ export class EntrySignalService {
     private readonly atrService: AtrService,
     private readonly emaService: EmaService,
     private readonly fileSignalService: FileSignalService,
+    private readonly riskConfigService: RiskConfigService,
   ) {}
 
   calculateEntrySignal(
@@ -41,9 +43,9 @@ export class EntrySignalService {
       return null;
     }
 
-    // Stop loss is placed using ATR (1.5x ATR below entry)
-    const atrMultiplier = 1.5;
-    const stop = entry - (atr * atrMultiplier);
+    // Stop loss is placed using ATR (configurable multiplier below entry)
+    const config = this.riskConfigService.getConfig();
+    const stop = entry - (atr * config.atrStopMultiplier);
 
     // Calculate risk and reward
     const risk = entry - stop;
