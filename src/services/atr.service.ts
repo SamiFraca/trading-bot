@@ -3,7 +3,6 @@ import { Candle } from '../interfaces/candle.interface';
 
 @Injectable()
 export class AtrService {
-
   calculateATR(candles: Candle[], period = 14): number | null {
     if (candles.length < period) {
       return null;
