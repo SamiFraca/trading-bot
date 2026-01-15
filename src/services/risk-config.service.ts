@@ -4,8 +4,8 @@ export interface RiskConfig {
   accountEquity: number;
   riskPercentage: number;
   minRRRatio: number;
-  maxStopWidthPercent: number;
-  dailyLossLimit: number;
+  maxStopWidthPercentOfPrice: number;
+  dailyLossLimitPercent: number;
 }
 
 @Injectable()
@@ -15,8 +15,8 @@ export class RiskConfigService {
     accountEquity: 10000,
     riskPercentage: 1,
     minRRRatio: 2,
-    maxStopWidthPercent: 5,
-    dailyLossLimit: 2,
+    maxStopWidthPercentOfPrice: 5,
+    dailyLossLimitPercent: 2,
   };
 
   getConfig(): RiskConfig {
@@ -56,21 +56,21 @@ export class RiskConfigService {
     this.logger.log(`Min RR ratio set to: ${ratio}`);
   }
 
-  setMaxStopWidthPercent(percent: number): void {
+  setMaxStopWidthPercentOfPrice(percent: number): void {
     if (percent <= 0 || percent > 20) {
       this.logger.warn('Max stop width must be between 0 and 20%');
       return;
     }
-    this.config.maxStopWidthPercent = percent;
+    this.config.maxStopWidthPercentOfPrice = percent;
     this.logger.log(`Max stop width set to: ${percent}%`);
   }
 
-  setDailyLossLimit(percent: number): void {
+  setDailyLossLimitPercent(percent: number): void {
     if (percent <= 0 || percent > 10) {
       this.logger.warn('Daily loss limit must be between 0 and 10%');
       return;
     }
-    this.config.dailyLossLimit = percent;
+    this.config.dailyLossLimitPercent = percent;
     this.logger.log(`Daily loss limit set to: ${percent}%`);
   }
 }

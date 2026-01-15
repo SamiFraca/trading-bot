@@ -38,10 +38,10 @@ export class RiskCalculatorService {
     const stopWidthPercent = (stopWidth / entryPrice) * 100;
 
     // Validation 2: Check if stop is too wide
-    if (stopWidthPercent > config.maxStopWidthPercent) {
+    if (stopWidthPercent > config.maxStopWidthPercentOfPrice) {
       return {
         isValid: false,
-        rejectionReason: `Stop width ${stopWidthPercent.toFixed(2)}% exceeds maximum ${config.maxStopWidthPercent}%`,
+        rejectionReason: `Stop width ${stopWidthPercent.toFixed(2)}% exceeds maximum ${config.maxStopWidthPercentOfPrice}%`,
       };
     }
 
@@ -57,7 +57,7 @@ export class RiskCalculatorService {
     // Validation 3: Check if daily loss limit would be exceeded
     const projectedDailyLoss = this.dailyLossTracker + maxLoss;
     const dailyLossLimitAmount =
-      (config.accountEquity * config.dailyLossLimit) / 100;
+      (config.accountEquity * config.dailyLossLimitPercent) / 100;
 
     if (projectedDailyLoss > dailyLossLimitAmount) {
       return {
@@ -104,7 +104,7 @@ export class RiskCalculatorService {
 
   getRemainingDailyRisk(): number {
     const config = this.riskConfigService.getConfig();
-    const dailyLossLimit = (config.accountEquity * config.dailyLossLimit) / 100;
+    const dailyLossLimit = (config.accountEquity * config.dailyLossLimitPercent) / 100;
     return Math.max(0, dailyLossLimit - this.dailyLossTracker);
   }
 }
