@@ -11,6 +11,7 @@ import { MarketDataService, Trend } from './market-data.service';
 import { PullbackValidatorService } from './pullback-validator.service';
 import { RiskCalculatorService } from './risk-calculator.service';
 import { SignalEmitterService } from './signal-emitter.service';
+import { TimeFilterService } from './time-filter.service';
 
 type EntrySignalStats = {
   evaluations: number;
@@ -72,6 +73,7 @@ export class TrendDetectorService {
     private readonly pullbackValidatorService: PullbackValidatorService,
     private readonly riskCalculatorService: RiskCalculatorService,
     private readonly signalEmitterService: SignalEmitterService,
+    private readonly timeFilterService: TimeFilterService,
   ) {}
 
   detectTrend(): Trend {
@@ -290,11 +292,24 @@ export class TrendDetectorService {
       candlesSinceBos !== null &&
       candlesSinceBos >= this.BOS_LATCH_MIN_CANDLES_BEFORE_ENTRY;
 
-    // Check for entry signal: break of structure + valid pullback
+    // Check time-of-day filter
+    const isWithinTradingHours = this.timeFilterService.isWithinTradingHours(latestCandle.timestamp);
+    const sessionInfo = this.timeFilterService.getSessionInfo(latestCandle.timestamp);
+
+    if (!isWithinTradingHours) {
+      if (this.traceEntryLogs) {
+        this.logger.log(
+          `[EntryTrace] Outside trading hours: ${sessionInfo.currentSession || 'None'} (UTC Hour: ${sessionInfo.utcHour})`,
+        );
+      }
+    }
+
+    // Check for entry signal: break of structure + valid pullback + within trading hours
     if (
       isBosLatchReadyForEntry &&
       pullbackValidation.isValid &&
-      activeBosLatch
+      activeBosLatch &&
+      isWithinTradingHours
     ) {
       const entrySignal = this.entrySignalService.calculateEntrySignal(
         closedCandles,

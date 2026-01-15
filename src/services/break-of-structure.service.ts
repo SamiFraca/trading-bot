@@ -18,9 +18,11 @@ export interface BreakOfStructure {
 export class BreakOfStructureService {
   private readonly logger = new Logger(BreakOfStructureService.name);
   private lastSwingHigh: SwingHigh | null = null;
+  private readonly SWING_LOOKBACK = 10;
+  private readonly MIN_SWING_DISTANCE_PERCENT = 0.5;
 
   detectBreakOfStructure(candles: Candle[]): BreakOfStructure {
-    if (candles.length < 3) {
+    if (candles.length < this.SWING_LOOKBACK) {
       return {
         isBreak: false,
         swingHigh: null,
@@ -30,23 +32,32 @@ export class BreakOfStructureService {
     }
 
     const currentCandle = candles[candles.length - 1];
-    const previousCandle = candles[candles.length - 2];
-    const twoBackCandle = candles[candles.length - 3];
 
-    // Find swing high: previous candle high is higher than current and two-back
-    const isPreviousSwingHigh =
-      previousCandle.high > currentCandle.high &&
-      previousCandle.high > twoBackCandle.high;
+    // Find swing high: look back 10 candles for the highest point
+    // that is higher than surrounding candles (local maximum)
+    for (let i = candles.length - 2; i >= candles.length - this.SWING_LOOKBACK && i > 0; i--) {
+      const candidateCandle = candles[i];
+      const isLocalMaximum = this.isLocalMaximum(candles, i);
+      
+      if (isLocalMaximum) {
+        // Check minimum swing distance (0.5% of price)
+        const minSwingDistance = candidateCandle.high * (this.MIN_SWING_DISTANCE_PERCENT / 100);
+        const swingDistance = this.lastSwingHigh 
+          ? Math.abs(candidateCandle.high - this.lastSwingHigh.price)
+          : minSwingDistance + 1;
 
-    if (isPreviousSwingHigh) {
-      this.lastSwingHigh = {
-        price: previousCandle.high,
-        timestamp: previousCandle.timestamp,
-        candleIndex: candles.length - 2,
-      };
-      this.logger.log(
-        `📍 New Swing High detected: ${previousCandle.high.toFixed(2)} at index ${candles.length - 2}`,
-      );
+        if (swingDistance >= minSwingDistance) {
+          this.lastSwingHigh = {
+            price: candidateCandle.high,
+            timestamp: candidateCandle.timestamp,
+            candleIndex: i,
+          };
+          this.logger.log(
+            `📍 New Swing High detected: ${candidateCandle.high.toFixed(2)} at index ${i} (distance: ${swingDistance.toFixed(2)})`,
+          );
+          break;
+        }
+      }
     }
 
     // Check if current candle closes above the last swing high
@@ -81,5 +92,17 @@ export class BreakOfStructureService {
   resetSwingHigh(): void {
     this.lastSwingHigh = null;
     this.logger.log('Swing high reset');
+  }
+
+  private isLocalMaximum(candles: Candle[], index: number): boolean {
+    if (index <= 0 || index >= candles.length - 1) {
+      return false;
+    }
+
+    const candidateHigh = candles[index].high;
+    const prevHigh = candles[index - 1].high;
+    const nextHigh = candles[index + 1].high;
+
+    return candidateHigh > prevHigh && candidateHigh > nextHigh;
   }
 }

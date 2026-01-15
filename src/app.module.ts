@@ -13,6 +13,7 @@ import { Candle } from './entities/candle.entity';
 import { CandleRepository } from './repositories/candle.repository';
 import { AlertService } from './services/alert.service';
 import { AppService } from './services/app.service';
+import { AtrService } from './services/atr.service';
 import { BinanceService } from './services/binance.service';
 import { BinanceHistoryService } from './services/binance-history.service';
 import { BreakOfStructureService } from './services/break-of-structure.service';
@@ -26,6 +27,7 @@ import { RiskCalculatorService } from './services/risk-calculator.service';
 import { RiskConfigService } from './services/risk-config.service';
 import { SignalEmitterService } from './services/signal-emitter.service';
 import { SwingDetectionService } from './services/swing-detection.service';
+import { TimeFilterService } from './services/time-filter.service';
 import { TradeJournalService } from './services/trade-journal.service';
 import { TrendDetectorService } from './services/trend-detector.service';
 
@@ -51,6 +53,7 @@ import { TrendDetectorService } from './services/trend-detector.service';
   providers: [
     AlertService,
     AppService,
+    AtrService,
     BinanceService,
     BinanceHistoryService,
     BreakOfStructureService,
@@ -64,6 +67,7 @@ import { TrendDetectorService } from './services/trend-detector.service';
     RiskConfigService,
     SignalEmitterService,
     SwingDetectionService,
+    TimeFilterService,
     TradeJournalService,
     TrendDetectorService,
     CandleRepository,

@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Candle } from '../interfaces/candle.interface';
+import { AtrService } from './atr.service';
 import { EmaService } from './ema.service';
 import { FileSignalService } from './file-signal.service';
 
@@ -19,6 +20,7 @@ export class EntrySignalService {
   private readonly fileName = 'entry-signals.json';
 
   constructor(
+    private readonly atrService: AtrService,
     private readonly emaService: EmaService,
     private readonly fileSignalService: FileSignalService,
   ) {}
@@ -33,15 +35,15 @@ export class EntrySignalService {
     const latestCandle = candles[candles.length - 1];
     const entry = latestCandle.close;
     const ema200 = this.emaService.getLatestEMA(candles, 200);
+    const atr = this.atrService.getLatestATR(candles, 14);
 
-    if (!ema200) {
+    if (!ema200 || !atr) {
       return null;
     }
 
-    // Stop loss is placed below EMA200 (with some buffer)
-    // Using a fixed buffer of 0.5% below EMA200
-    const stopBuffer = ema200 * 0.005;
-    const stop = ema200 - stopBuffer;
+    // Stop loss is placed using ATR (1.5x ATR below entry)
+    const atrMultiplier = 1.5;
+    const stop = entry - (atr * atrMultiplier);
 
     // Calculate risk and reward
     const risk = entry - stop;
