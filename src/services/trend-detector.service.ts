@@ -1,6 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { AlertService } from './alert.service';
-import { BreakOfStructureService } from './break-of-structure.service';
+import {
+  BreakOfStructureService,
+  SwingHigh,
+} from './break-of-structure.service';
 import { CandleBuilderService } from './candle-builder.service';
 import { EmaService } from './ema.service';
 import { EntrySignalService } from './entry-signal.service';
@@ -31,13 +34,22 @@ type EntrySignalStats = {
   lastRejection: string | null;
 };
 
+type BosLatch = {
+  swingHigh: SwingHigh;
+  activatedAtCandleIndex: number;
+  activatedAtTimestamp: number;
+};
+
 @Injectable()
 export class TrendDetectorService {
   private readonly logger = new Logger(TrendDetectorService.name);
   private readonly EMA_PERIOD = 200;
+  private readonly BOS_LATCH_TTL_CANDLES = 8;
+  private readonly BOS_LATCH_MIN_CANDLES_BEFORE_ENTRY = 1;
   private previousTrend: Trend | null = null;
   private lastProcessedClosedTimestamp: number | null = null;
   private readonly traceEntryLogs = process.env.TRACE_ENTRY_LOGS === 'true';
+  private bosLatch: BosLatch | null = null;
   private readonly entrySignalStats: EntrySignalStats = {
     evaluations: 0,
     bosBreaks: 0,
@@ -178,9 +190,6 @@ export class TrendDetectorService {
         ? closedCandles[closedCandles.length - 1].close
         : 0;
 
-    this.entrySignalStats.evaluations += 1;
-    this.entrySignalStats.lastEvaluationAt = new Date().toISOString();
-
     if (this.traceEntryLogs && latestCandle) {
       this.logger.log(
         `[EntryTrace] Candle ${new Date(latestCandle.timestamp).toISOString()} | close: ${latestCandle.close} | isClosed: ${latestCandle.isClosed}`,
@@ -211,7 +220,7 @@ export class TrendDetectorService {
 
     // Detect break of structure
     const bosDetection =
-      this.breakOfStructureService.detectBreakOfStructure(candles);
+      this.breakOfStructureService.detectBreakOfStructure(closedCandles);
 
     if (this.traceEntryLogs) {
       this.logger.log(
@@ -224,21 +233,50 @@ export class TrendDetectorService {
 
     if (bosDetection.isBreak && bosDetection.swingHigh) {
       this.entrySignalStats.bosBreaks += 1;
+      this.bosLatch = {
+        swingHigh: bosDetection.swingHigh,
+        activatedAtCandleIndex: closedCandles.length - 1,
+        activatedAtTimestamp: latestCandle.timestamp,
+      };
+      if (this.traceEntryLogs) {
+        this.logger.log(
+          `[EntryTrace] BOS latch set | swingHigh: ${bosDetection.swingHigh.price} | candleIndex: ${closedCandles.length - 1}`,
+        );
+      }
     }
 
     if (pullbackValidation.isValid) {
       this.entrySignalStats.pullbackValid += 1;
     }
 
+    if (this.bosLatch) {
+      const candlesSinceBos =
+        closedCandles.length - 1 - this.bosLatch.activatedAtCandleIndex;
+      if (candlesSinceBos > this.BOS_LATCH_TTL_CANDLES) {
+        this.clearBosLatch(`expired after ${candlesSinceBos} candles`);
+      } else if (latestCandle.close <= this.bosLatch.swingHigh.price) {
+        this.clearBosLatch('price closed back below swing high');
+      }
+    }
+
+    const activeBosLatch = this.bosLatch;
+    const candlesSinceBos = activeBosLatch
+      ? closedCandles.length - 1 - activeBosLatch.activatedAtCandleIndex
+      : null;
+    const isBosLatchReadyForEntry =
+      activeBosLatch !== null &&
+      candlesSinceBos !== null &&
+      candlesSinceBos >= this.BOS_LATCH_MIN_CANDLES_BEFORE_ENTRY;
+
     // Check for entry signal: break of structure + valid pullback
     if (
-      bosDetection.isBreak &&
+      isBosLatchReadyForEntry &&
       pullbackValidation.isValid &&
-      bosDetection.swingHigh
+      activeBosLatch
     ) {
       const entrySignal = this.entrySignalService.calculateEntrySignal(
         closedCandles,
-        bosDetection.swingHigh.price,
+        activeBosLatch.swingHigh.price,
       );
       if (entrySignal) {
         this.entrySignalStats.entrySignalCalculated += 1;
@@ -294,6 +332,7 @@ export class TrendDetectorService {
         }
         this.entrySignalStats.entrySignalNull += 1;
       }
+      this.clearBosLatch('entry evaluation complete');
     }
 
     if (trend !== 'NEUTRAL') {
@@ -305,6 +344,13 @@ export class TrendDetectorService {
       this.previousTrend = trend;
       this.signalEmitterService.emitSignal(trend, currentPrice);
     }
+  }
+
+  private clearBosLatch(reason: string): void {
+    if (this.bosLatch && this.traceEntryLogs) {
+      this.logger.log(`[EntryTrace] BOS latch cleared: ${reason}`);
+    }
+    this.bosLatch = null;
   }
 
   getTrendInfo(): {
