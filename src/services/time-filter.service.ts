@@ -9,6 +9,7 @@ export interface TradingSession {
 @Injectable()
 export class TimeFilterService {
   private readonly logger = new Logger(TimeFilterService.name);
+  private isEnabled = false;
 
   private readonly LONDON_SESSION: TradingSession = {
     name: 'London',
@@ -23,6 +24,10 @@ export class TimeFilterService {
   };
 
   isWithinTradingHours(timestamp: number): boolean {
+    if (!this.isEnabled) {
+      return true;
+    }
+
     const date = new Date(timestamp);
     const utcHour = date.getUTCHours();
 
@@ -44,6 +49,10 @@ export class TimeFilterService {
   }
 
   getCurrentSession(timestamp: number): string | null {
+    if (!this.isEnabled) {
+      return '24/7 Trading';
+    }
+
     const date = new Date(timestamp);
     const utcHour = date.getUTCHours();
 
@@ -78,6 +87,29 @@ export class TimeFilterService {
       currentSession: this.getCurrentSession(timestamp),
       utcHour,
       timestamp: date.toUTCString(),
+    };
+  }
+
+  setEnabled(enabled: boolean): void {
+    this.isEnabled = enabled;
+    this.logger.log(
+      `Time filter ${enabled ? 'enabled' : 'disabled'} - ${enabled ? 'Trading hours enforced' : '24/7 trading allowed'}`,
+    );
+  }
+
+  getEnabled(): boolean {
+    return this.isEnabled;
+  }
+
+  getConfig(): {
+    isEnabled: boolean;
+    londonSession: TradingSession;
+    nySession: TradingSession;
+  } {
+    return {
+      isEnabled: this.isEnabled,
+      londonSession: this.LONDON_SESSION,
+      nySession: this.NY_SESSION,
     };
   }
 }
