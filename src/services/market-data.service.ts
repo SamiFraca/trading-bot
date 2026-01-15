@@ -174,7 +174,7 @@ export class MarketDataService {
 
     if (closedCandles.length === 0) {
       return {
-        timestamp: new Date().toISOString(),
+        timestamp: new Date().toUTCString(),
         lastClosedCandle: null,
         emas: {
           ema20: null,
@@ -226,13 +226,13 @@ export class MarketDataService {
     const entryReady = latchInfo.isReadyForEntry && pullbackValidation.isValid;
 
     return {
-      timestamp: new Date().toISOString(),
+      timestamp: new Date().toUTCString(),
       lastClosedCandle: {
         close: latestCandle.close,
         high: latestCandle.high,
         low: latestCandle.low,
         timestamp: latestCandle.timestamp,
-        date: new Date(latestCandle.timestamp).toISOString(),
+        date: new Date(latestCandle.timestamp).toUTCString(),
       },
       emas: {
         ema20: ema20 ? parseFloat(ema20.toFixed(2)) : null,
@@ -243,7 +243,7 @@ export class MarketDataService {
         ? {
             price: parseFloat(swingHigh.price.toFixed(2)),
             timestamp: swingHigh.timestamp,
-            date: new Date(swingHigh.timestamp).toISOString(),
+            date: new Date(swingHigh.timestamp).toUTCString(),
             candleIndex: swingHigh.candleIndex,
           }
         : null,
