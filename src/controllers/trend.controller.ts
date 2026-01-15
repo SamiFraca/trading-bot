@@ -84,6 +84,38 @@ export class TrendController {
     return this.trendDetectorService.getEntrySignalStats();
   }
 
+  @Get('entry-signals/reasons')
+  getEntrySignalRejectionReasons() {
+    const stats = this.trendDetectorService.getEntrySignalStats();
+    return {
+      rejectionReasons: stats.rejectionReasons,
+      totalEvaluations: stats.evaluations,
+      totalSignalsEmitted: stats.signalsEmitted,
+      rejectionSummary: {
+        noLatch: {
+          count: stats.rejectionReasons.noLatch,
+          description: 'BOS latch not active or not ready for entry',
+        },
+        latchExpired: {
+          count: stats.rejectionReasons.latchExpired,
+          description: 'BOS latch expired (TTL exceeded)',
+        },
+        dippedBelowSwing: {
+          count: stats.rejectionReasons.dippedBelowSwing,
+          description: 'Price closed back below swing high',
+        },
+        pullbackInvalid: {
+          count: stats.rejectionReasons.pullbackInvalid,
+          description: 'Pullback validation failed',
+        },
+        timeWindowOff: {
+          count: stats.rejectionReasons.timeWindowOff,
+          description: 'Outside trading hours',
+        },
+      },
+    };
+  }
+
   @Post('entry-signals/test')
   async createTestEntrySignal(
     @Body()

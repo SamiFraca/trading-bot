@@ -22,6 +22,13 @@ type EntrySignalStats = {
   riskValid: number;
   signalsEmitted: number;
   timeFilterRejections: number;
+  rejectionReasons: {
+    noLatch: number;
+    latchExpired: number;
+    dippedBelowSwing: number;
+    pullbackInvalid: number;
+    timeWindowOff: number;
+  };
   lastEvaluationAt: string | null;
   lastSignalAt: string | null;
   lastSignal: {
@@ -59,6 +66,13 @@ export class TrendDetectorService {
     riskValid: 0,
     signalsEmitted: 0,
     timeFilterRejections: 0,
+    rejectionReasons: {
+      noLatch: 0,
+      latchExpired: 0,
+      dippedBelowSwing: 0,
+      pullbackInvalid: 0,
+      timeWindowOff: 0,
+    },
     lastEvaluationAt: null,
     lastSignalAt: null,
     lastSignal: null,
@@ -276,8 +290,10 @@ export class TrendDetectorService {
       const candlesSinceBos =
         closedCandles.length - 1 - this.bosLatch.activatedAtCandleIndex;
       if (candlesSinceBos > this.BOS_LATCH_TTL_CANDLES) {
+        this.entrySignalStats.rejectionReasons.latchExpired += 1;
         this.clearBosLatch(`expired after ${candlesSinceBos} candles`);
       } else if (latestCandle.close <= this.bosLatch.swingHigh.price) {
+        this.entrySignalStats.rejectionReasons.dippedBelowSwing += 1;
         this.clearBosLatch('price closed back below swing high');
       }
     }
@@ -308,6 +324,7 @@ export class TrendDetectorService {
       // Track time filter rejections only when other conditions are met
       if (isBosLatchReadyForEntry && pullbackValidation.isValid) {
         this.entrySignalStats.timeFilterRejections += 1;
+        this.entrySignalStats.rejectionReasons.timeWindowOff += 1;
       }
     }
 
@@ -375,6 +392,13 @@ export class TrendDetectorService {
         this.entrySignalStats.entrySignalNull += 1;
       }
       this.clearBosLatch('entry evaluation complete');
+    } else {
+      // Track rejection reasons when entry signal is not generated
+      if (!isBosLatchReadyForEntry && pullbackValidation.isValid && isWithinTradingHours) {
+        this.entrySignalStats.rejectionReasons.noLatch += 1;
+      } else if (isBosLatchReadyForEntry && !pullbackValidation.isValid && isWithinTradingHours) {
+        this.entrySignalStats.rejectionReasons.pullbackInvalid += 1;
+      }
     }
 
     if (trend !== 'NEUTRAL') {
