@@ -25,7 +25,6 @@ export class EntrySignalService {
 
   calculateEntrySignal(
     candles: Candle[],
-    swingHighPrice: number,
   ): EntrySignal | null {
     if (candles.length < 200) {
       return null;
@@ -46,7 +45,12 @@ export class EntrySignalService {
 
     // Calculate risk and reward
     const risk = entry - stop;
-    const reward = entry - swingHighPrice; // Distance from entry to swing high
+    
+    // Target is calculated as entry + (risk * target multiplier)
+    // Using 2R as minimum target for long positions
+    const targetMultiplier = 2;
+    const target = entry + (risk * targetMultiplier);
+    const reward = target - entry;
 
     // RR ratio: reward / risk
     const rr = reward > 0 ? reward / risk : 0;

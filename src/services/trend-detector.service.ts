@@ -276,7 +276,6 @@ export class TrendDetectorService {
     ) {
       const entrySignal = this.entrySignalService.calculateEntrySignal(
         closedCandles,
-        activeBosLatch.swingHigh.price,
       );
       if (entrySignal) {
         this.entrySignalStats.entrySignalCalculated += 1;
