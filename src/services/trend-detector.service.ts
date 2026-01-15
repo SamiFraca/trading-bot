@@ -192,12 +192,12 @@ export class TrendDetectorService {
 
     if (this.traceEntryLogs && latestCandle) {
       this.logger.log(
-        `[EntryTrace] Candle ${new Date(latestCandle.timestamp).toISOString()} | close: ${latestCandle.close} | isClosed: ${latestCandle.isClosed}`,
+        `[EntryTrace] Candle ${new Date(latestCandle.timestamp).toUTCString()} | close: ${latestCandle.close} | isClosed: ${latestCandle.isClosed}`,
       );
     }
 
     this.entrySignalStats.evaluations += 1;
-    this.entrySignalStats.lastEvaluationAt = new Date().toISOString();
+    this.entrySignalStats.lastEvaluationAt = new Date().toUTCString();
 
     if (this.entrySignalStats.evaluations === 1 && candles.length > 1) {
       const firstCandle = candles[0];
@@ -207,7 +207,7 @@ export class TrendDetectorService {
           ? 'DESC (newest-first)'
           : 'ASC (oldest-first)';
       this.logger.log(
-        `Candle order check | first: ${new Date(firstCandle.timestamp).toISOString()} | last: ${new Date(lastCandle.timestamp).toISOString()} | order: ${order}`,
+        `Candle order check | first: ${new Date(firstCandle.timestamp).toUTCString()} | last: ${new Date(lastCandle.timestamp).toUTCString()} | order: ${order}`,
       );
     }
 
@@ -295,7 +295,7 @@ export class TrendDetectorService {
           );
           this.entrySignalService.emitEntrySignal(entrySignal);
           const marketState = this.marketStateService.getStateInfo();
-          this.entrySignalStats.lastSignalAt = new Date().toISOString();
+          this.entrySignalStats.lastSignalAt = new Date().toUTCString();
           this.entrySignalStats.lastSignal = {
             entry: entrySignal.entry,
             stop: entrySignal.stop,

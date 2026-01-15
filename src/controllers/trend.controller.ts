@@ -98,7 +98,7 @@ export class TrendController {
 
     const signal = {
       event: 'ENTRY_SIGNAL',
-      date: new Date().toLocaleString(),
+      date: new Date().toUTCString(),
       side,
       entry,
       stop,

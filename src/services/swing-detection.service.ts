@@ -3,7 +3,7 @@ import { Candle } from '../interfaces/candle.interface';
 
 export interface SwingPoint {
   price: number;
-  timestamp: string; // Changed from Date to string for locale format
+  timestamp: string; // UTC ISO timestamp string
   type: 'HIGH' | 'LOW';
   candleIndex: number;
 }
@@ -34,7 +34,7 @@ export class SwingDetectionService {
       const prev2 = sortedCandles[i - 2];
       const next1 = sortedCandles[i + 1];
       const next2 = sortedCandles[i + 2];
-      const ts = new Date(Number(currentCandle.timestamp)).toLocaleString();
+      const ts = new Date(Number(currentCandle.timestamp)).toUTCString();
       // Check for Swing High
       if (this.isSwingHigh(currentCandle, prev1, prev2, next1, next2)) {
         swingPoints.push({

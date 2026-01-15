@@ -21,7 +21,7 @@ export class CandleController {
     const candleResponses: CandleResponse[] = [...candles]
       .reverse()
       .map((c) => ({
-        time: new Date(c.timestamp).toLocaleString(),
+        time: new Date(c.timestamp).toUTCString(),
         open: c.open,
         high: c.high,
         low: c.low,
@@ -43,7 +43,7 @@ export class CandleController {
     }
 
     return {
-      time: new Date(candle.timestamp).toISOString(),
+      time: new Date(candle.timestamp).toUTCString(),
       open: candle.open,
       high: candle.high,
       low: candle.low,

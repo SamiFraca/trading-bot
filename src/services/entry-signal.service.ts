@@ -53,7 +53,7 @@ export class EntrySignalService {
 
     const signal: EntrySignal = {
       event: 'ENTRY_SIGNAL',
-      date: new Date().toLocaleString(),
+      date: new Date().toUTCString(),
       side: 'LONG',
       entry: parseFloat(entry.toFixed(2)),
       stop: parseFloat(stop.toFixed(2)),

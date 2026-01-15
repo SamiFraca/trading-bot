@@ -82,7 +82,7 @@ export class AlertService {
         title: message.title,
         description: this.formatDiscordDescription(message.data),
         color,
-        timestamp: new Date().toISOString(),
+        timestamp: new Date().toUTCString(),
         footer: {
           text: 'Trading Bot Alert',
         },
@@ -140,7 +140,7 @@ export class AlertService {
               title: message.title,
               description: this.formatDiscordDescription(message.data),
               color,
-              timestamp: new Date().toISOString(),
+              timestamp: new Date().toUTCString(),
               footer: {
                 text: 'Trading Bot Alert',
               },
@@ -223,7 +223,7 @@ export class AlertService {
         'Position Size': `${positionSize.toFixed(4)} BTC`,
         'Max Loss': `$${maxLoss.toFixed(2)}`,
       },
-      timestamp: new Date().toLocaleString(),
+      timestamp: new Date().toUTCString(),
     };
 
     await this.sendAlert(alert);
@@ -242,7 +242,7 @@ export class AlertService {
         Price: `$${price.toFixed(2)}`,
         EMA200: `$${ema200.toFixed(2)}`,
       },
-      timestamp: new Date().toLocaleString(),
+      timestamp: new Date().toUTCString(),
     };
 
     await this.sendAlert(alert);
@@ -255,7 +255,7 @@ export class AlertService {
       data: {
         Reason: reason,
       },
-      timestamp: new Date().toLocaleString(),
+      timestamp: new Date().toUTCString(),
     };
 
     await this.sendAlert(alert);
@@ -274,7 +274,7 @@ export class AlertService {
         'P&L': `$${pnl.toFixed(2)}`,
         'Win Rate': `${winRate.toFixed(2)}%`,
       },
-      timestamp: new Date().toLocaleString(),
+      timestamp: new Date().toUTCString(),
     };
 
     await this.sendAlert(alert);

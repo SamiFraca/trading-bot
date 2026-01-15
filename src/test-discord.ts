@@ -1,6 +1,6 @@
-import { AlertService } from './services/alert.service';
 import { ConfigService } from '@nestjs/config';
 import { config } from 'dotenv';
+import { AlertService } from './services/alert.service';
 
 // Load environment variables from .env file
 config();
@@ -25,7 +25,7 @@ async function testDiscordAlert() {
       data: {
         Test: `This is a test ${method.toLowerCase()}`,
         Method: method,
-        Timestamp: new Date().toISOString(),
+        Timestamp: new Date().toUTCString(),
       },
       timestamp: new Date().toLocaleString(),
     });

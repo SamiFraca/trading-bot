@@ -50,7 +50,7 @@ export class TradeJournalService {
 
     const tradeEntry: TradeJournalEntry = {
       id: tradeId,
-      date: new Date().toLocaleString(),
+      date: new Date().toUTCString(),
       market: 'BTCUSDT',
       state: marketState.currentState,
       entry: parseFloat(entry.toFixed(2)),
@@ -97,7 +97,7 @@ export class TradeJournalService {
     const closedTrade: TradeJournalEntry = {
       ...trade,
       exitPrice: parseFloat(exitPrice.toFixed(2)),
-      exitDate: new Date().toLocaleString(),
+      exitDate: new Date().toUTCString(),
       result,
       pnl: parseFloat(pnl.toFixed(2)),
       status: 'CLOSED',

@@ -26,7 +26,7 @@ export class SignalEmitterService {
 
     const signal: TrendSignal = {
       event: 'TREND_CHANGE',
-      date: new Date().toLocaleString(),
+      date: new Date().toUTCString(),
       trend,
       price,
     };
