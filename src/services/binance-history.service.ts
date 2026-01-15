@@ -33,6 +33,7 @@ export class BinanceHistoryService {
         high: parseFloat(kline[2] as unknown as string),
         low: parseFloat(kline[3] as unknown as string),
         close: parseFloat(kline[4] as unknown as string),
+        // change to kline[7] when using real data (prod 'https://fapi.binance.com/fapi/v1/klines' )
         volume: parseFloat(kline[5] as unknown as string),
         isClosed: true,
         interval: this.INTERVAL,
