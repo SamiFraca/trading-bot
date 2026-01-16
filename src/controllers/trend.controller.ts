@@ -104,12 +104,14 @@ export class TrendController {
         dippedBelowSwing: {
           count: stats.rejectionReasons.dippedBelowSwing.count,
           description: 'Price closed back below swing high',
-          lastOccurrences: stats.rejectionReasons.dippedBelowSwing.lastOccurrences,
+          lastOccurrences:
+            stats.rejectionReasons.dippedBelowSwing.lastOccurrences,
         },
         pullbackInvalid: {
           count: stats.rejectionReasons.pullbackInvalid.count,
           description: 'Pullback validation failed',
-          lastOccurrences: stats.rejectionReasons.pullbackInvalid.lastOccurrences,
+          lastOccurrences:
+            stats.rejectionReasons.pullbackInvalid.lastOccurrences,
         },
         timeWindowOff: {
           count: stats.rejectionReasons.timeWindowOff.count,

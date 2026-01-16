@@ -131,7 +131,9 @@ export class TrendDetectorService implements OnModuleInit {
   }
 
   private getEntrySignalStatsSnapshot(): EntrySignalStats {
-    return JSON.parse(JSON.stringify(this.entrySignalStats)) as EntrySignalStats;
+    return JSON.parse(
+      JSON.stringify(this.entrySignalStats),
+    ) as EntrySignalStats;
   }
 
   private applyStoredEntrySignalStats(stored: EntrySignalStats): void {
@@ -157,7 +159,9 @@ export class TrendDetectorService implements OnModuleInit {
     this.entrySignalStats.rejectionReasons.noLatch.count =
       stored.rejectionReasons?.noLatch?.count ?? 0;
     this.entrySignalStats.rejectionReasons.noLatch.lastOccurrences =
-      this.normalizeOccurrences(stored.rejectionReasons?.noLatch?.lastOccurrences);
+      this.normalizeOccurrences(
+        stored.rejectionReasons?.noLatch?.lastOccurrences,
+      );
 
     this.entrySignalStats.rejectionReasons.latchExpired.count =
       stored.rejectionReasons?.latchExpired?.count ?? 0;
@@ -548,7 +552,11 @@ export class TrendDetectorService implements OnModuleInit {
       this.clearBosLatch('entry evaluation complete');
     } else {
       // Track rejection reasons when entry signal is not generated
-      if (!isBosLatchReadyForEntry && pullbackValidation.isValid && isWithinTradingHours) {
+      if (
+        !isBosLatchReadyForEntry &&
+        pullbackValidation.isValid &&
+        isWithinTradingHours
+      ) {
         this.entrySignalStats.rejectionReasons.noLatch.count += 1;
         this.addRejectionDetail('noLatch', {
           timestamp: new Date().toUTCString(),
@@ -559,7 +567,11 @@ export class TrendDetectorService implements OnModuleInit {
           ema200: pullbackValidation.ema200 || undefined,
           reason: 'BOS latch not active or not ready for entry',
         });
-      } else if (isBosLatchReadyForEntry && !pullbackValidation.isValid && isWithinTradingHours) {
+      } else if (
+        isBosLatchReadyForEntry &&
+        !pullbackValidation.isValid &&
+        isWithinTradingHours
+      ) {
         this.entrySignalStats.rejectionReasons.pullbackInvalid.count += 1;
         this.addRejectionDetail('pullbackInvalid', {
           timestamp: new Date().toUTCString(),
