@@ -88,29 +88,33 @@ export class TrendController {
   getEntrySignalRejectionReasons() {
     const stats = this.trendDetectorService.getEntrySignalStats();
     return {
-      rejectionReasons: stats.rejectionReasons,
       totalEvaluations: stats.evaluations,
       totalSignalsEmitted: stats.signalsEmitted,
       rejectionSummary: {
         noLatch: {
-          count: stats.rejectionReasons.noLatch,
+          count: stats.rejectionReasons.noLatch.count,
           description: 'BOS latch not active or not ready for entry',
+          lastOccurrences: stats.rejectionReasons.noLatch.lastOccurrences,
         },
         latchExpired: {
-          count: stats.rejectionReasons.latchExpired,
+          count: stats.rejectionReasons.latchExpired.count,
           description: 'BOS latch expired (TTL exceeded)',
+          lastOccurrences: stats.rejectionReasons.latchExpired.lastOccurrences,
         },
         dippedBelowSwing: {
-          count: stats.rejectionReasons.dippedBelowSwing,
+          count: stats.rejectionReasons.dippedBelowSwing.count,
           description: 'Price closed back below swing high',
+          lastOccurrences: stats.rejectionReasons.dippedBelowSwing.lastOccurrences,
         },
         pullbackInvalid: {
-          count: stats.rejectionReasons.pullbackInvalid,
+          count: stats.rejectionReasons.pullbackInvalid.count,
           description: 'Pullback validation failed',
+          lastOccurrences: stats.rejectionReasons.pullbackInvalid.lastOccurrences,
         },
         timeWindowOff: {
-          count: stats.rejectionReasons.timeWindowOff,
+          count: stats.rejectionReasons.timeWindowOff.count,
           description: 'Outside trading hours',
+          lastOccurrences: stats.rejectionReasons.timeWindowOff.lastOccurrences,
         },
       },
     };

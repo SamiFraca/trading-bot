@@ -5,10 +5,20 @@ import * as path from 'path';
 @Injectable()
 export class FileSignalService {
   private readonly logger = new Logger(FileSignalService.name);
+  private readonly dataDir = '/home/deploy/trading-bot/data';
+
+  private resolveFilePath(fileName: string): string {
+    return path.join(this.dataDir, fileName);
+  }
+
+  private async ensureDataDir(): Promise<void> {
+    await fs.mkdir(this.dataDir, { recursive: true });
+  }
 
   async saveSignal<T>(fileName: string, signal: T): Promise<void> {
     try {
-      const filePath = path.join(process.cwd(), fileName);
+      await this.ensureDataDir();
+      const filePath = this.resolveFilePath(fileName);
 
       // Read existing signals
       let signals: T[] = [];
@@ -29,9 +39,29 @@ export class FileSignalService {
     }
   }
 
+  async saveJson<T>(fileName: string, data: T): Promise<void> {
+    try {
+      await this.ensureDataDir();
+      const filePath = this.resolveFilePath(fileName);
+      await fs.writeFile(filePath, JSON.stringify(data, null, 2));
+    } catch (error) {
+      this.logger.error(`Failed to save data to ${fileName}:`, error);
+    }
+  }
+
+  async readJson<T>(fileName: string, defaultValue: T): Promise<T> {
+    try {
+      const filePath = this.resolveFilePath(fileName);
+      const fileContent = await fs.readFile(filePath, 'utf-8');
+      return JSON.parse(fileContent) as T;
+    } catch {
+      return defaultValue;
+    }
+  }
+
   async getSignals<T>(fileName: string): Promise<T[]> {
     try {
-      const filePath = path.join(process.cwd(), fileName);
+      const filePath = this.resolveFilePath(fileName);
       const fileContent = await fs.readFile(filePath, 'utf-8');
       return JSON.parse(fileContent);
     } catch {
@@ -41,7 +71,8 @@ export class FileSignalService {
 
   async clearSignals(fileName: string): Promise<void> {
     try {
-      const filePath = path.join(process.cwd(), fileName);
+      await this.ensureDataDir();
+      const filePath = this.resolveFilePath(fileName);
       await fs.writeFile(filePath, JSON.stringify([], null, 2));
       this.logger.log(`Cleared all signals in ${fileName}`);
     } catch (error) {
