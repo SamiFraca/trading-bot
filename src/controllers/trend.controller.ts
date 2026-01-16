@@ -1,10 +1,50 @@
 import { Body, Controller, Delete, Get, Post, Query } from '@nestjs/common';
+import {
+  ApiBody,
+  ApiOkResponse,
+  ApiOperation,
+  ApiProperty,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
 import { AlertService } from '../services/alert.service';
 import { EntrySignalService } from '../services/entry-signal.service';
 import { MarketDataService } from '../services/market-data.service';
 import { SignalEmitterService } from '../services/signal-emitter.service';
 import { TrendDetectorService } from '../services/trend-detector.service';
 
+export class EntrySignalTestRequestDto {
+  @ApiProperty({ example: 92064, required: false })
+  entry?: number;
+
+  @ApiProperty({ example: 91250, required: false })
+  stop?: number;
+
+  @ApiProperty({ example: 2.1, required: false })
+  rr?: number;
+
+  @ApiProperty({ example: 92064, required: false })
+  price?: number;
+
+  @ApiProperty({ example: 'LONG', required: false })
+  side?: string;
+}
+
+export class EntrySignalTestAlertRequestDto {
+  @ApiProperty({ example: 92064, required: false })
+  entry?: number;
+
+  @ApiProperty({ example: 91250, required: false })
+  stop?: number;
+
+  @ApiProperty({ example: 2.1, required: false })
+  rr?: number;
+
+  @ApiProperty({ example: 92064, required: false })
+  price?: number;
+}
+
+@ApiTags('trend')
 @Controller('trend')
 export class TrendController {
   constructor(
@@ -16,17 +56,24 @@ export class TrendController {
   ) {}
 
   @Get()
+  @ApiOperation({ summary: 'Get current trend info' })
+  @ApiOkResponse({ description: 'Trend info returned.' })
   getTrend() {
     return this.trendDetectorService.getTrendInfo();
   }
 
   @Get('detect')
+  @ApiOperation({ summary: 'Detect current market trend' })
+  @ApiOkResponse({ description: 'Trend detected.' })
   detectTrend() {
     const trend = this.trendDetectorService.detectTrend();
     return { trend };
   }
 
   @Get('ema')
+  @ApiOperation({ summary: 'Get trend with custom EMA period' })
+  @ApiQuery({ name: 'period', required: true, example: 50 })
+  @ApiOkResponse({ description: 'Trend info with custom EMA returned.' })
   getTrendWithEMA(@Query('period') period: string) {
     const periodNum = parseInt(period, 10);
     if (!period || Number.isNaN(periodNum) || periodNum <= 0) {
@@ -37,11 +84,17 @@ export class TrendController {
   }
 
   @Get('market-overview')
+  @ApiOperation({ summary: 'Get market overview' })
+  @ApiOkResponse({ description: 'Market overview returned.' })
   getMarketOverview() {
     return this.trendDetectorService.getMarketOverview();
   }
 
   @Get('ema-debug')
+  @ApiOperation({ summary: 'Get EMA debug info' })
+  @ApiQuery({ name: 'periods', required: false, example: '20,50,200' })
+  @ApiQuery({ name: 'closedOnly', required: false, example: true })
+  @ApiOkResponse({ description: 'EMA debug info returned.' })
   getEmaDebugInfo(
     @Query('periods') periods?: string,
     @Query('closedOnly') closedOnly?: string,
@@ -63,28 +116,38 @@ export class TrendController {
   }
 
   @Get('signals')
+  @ApiOperation({ summary: 'Get trend signals' })
+  @ApiOkResponse({ description: 'Trend signals returned.' })
   async getSignals() {
     const signals = await this.signalEmitterService.getSignals();
     return { total: signals.length, signals };
   }
 
   @Get('state')
+  @ApiOperation({ summary: 'Get market state' })
+  @ApiOkResponse({ description: 'Market state returned.' })
   getMarketState() {
     return this.marketDataService.getStateInfo();
   }
 
   @Get('entry-signals')
+  @ApiOperation({ summary: 'Get entry signals' })
+  @ApiOkResponse({ description: 'Entry signals returned.' })
   async getEntrySignals() {
     const signals = await this.entrySignalService.getEntrySignals();
     return { total: signals.length, signals };
   }
 
   @Get('entry-signals/stats')
+  @ApiOperation({ summary: 'Get entry signal stats' })
+  @ApiOkResponse({ description: 'Entry signal stats returned.' })
   getEntrySignalStats() {
     return this.trendDetectorService.getEntrySignalStats();
   }
 
   @Get('entry-signals/reasons')
+  @ApiOperation({ summary: 'Get entry signal rejection reasons' })
+  @ApiOkResponse({ description: 'Entry signal rejection reasons returned.' })
   getEntrySignalRejectionReasons() {
     const stats = this.trendDetectorService.getEntrySignalStats();
     return {
@@ -104,12 +167,14 @@ export class TrendController {
         dippedBelowSwing: {
           count: stats.rejectionReasons.dippedBelowSwing.count,
           description: 'Price closed back below swing high',
-          lastOccurrences: stats.rejectionReasons.dippedBelowSwing.lastOccurrences,
+          lastOccurrences:
+            stats.rejectionReasons.dippedBelowSwing.lastOccurrences,
         },
         pullbackInvalid: {
           count: stats.rejectionReasons.pullbackInvalid.count,
           description: 'Pullback validation failed',
-          lastOccurrences: stats.rejectionReasons.pullbackInvalid.lastOccurrences,
+          lastOccurrences:
+            stats.rejectionReasons.pullbackInvalid.lastOccurrences,
         },
         timeWindowOff: {
           count: stats.rejectionReasons.timeWindowOff.count,
@@ -121,16 +186,10 @@ export class TrendController {
   }
 
   @Post('entry-signals/test')
-  async createTestEntrySignal(
-    @Body()
-    body?: {
-      entry?: number;
-      stop?: number;
-      rr?: number;
-      price?: number;
-      side?: string;
-    },
-  ) {
+  @ApiOperation({ summary: 'Create a test entry signal' })
+  @ApiBody({ type: EntrySignalTestRequestDto })
+  @ApiOkResponse({ description: 'Test entry signal created.' })
+  async createTestEntrySignal(@Body() body?: EntrySignalTestRequestDto) {
     const entry = body?.entry ?? 92064;
     const stop = body?.stop ?? 91250;
     const rr = body?.rr ?? 2.1;
@@ -152,9 +211,11 @@ export class TrendController {
   }
 
   @Post('entry-signals/test-alert')
+  @ApiOperation({ summary: 'Send a test entry signal alert' })
+  @ApiBody({ type: EntrySignalTestAlertRequestDto })
+  @ApiOkResponse({ description: 'Test entry signal alert sent.' })
   async sendTestEntrySignalAlert(
-    @Body()
-    body?: { entry?: number; stop?: number; rr?: number; price?: number },
+    @Body() body?: EntrySignalTestAlertRequestDto,
   ) {
     const entry = body?.entry ?? 92064;
     const stop = body?.stop ?? 91250;
@@ -176,12 +237,16 @@ export class TrendController {
   }
 
   @Delete('signals')
+  @ApiOperation({ summary: 'Clear trend signals' })
+  @ApiOkResponse({ description: 'Trend signals cleared.' })
   async clearSignals() {
     await this.signalEmitterService.clearSignals();
     return { message: 'Trend signals cleared' };
   }
 
   @Delete('entry-signals')
+  @ApiOperation({ summary: 'Clear entry signals' })
+  @ApiOkResponse({ description: 'Entry signals cleared.' })
   async clearEntrySignals() {
     await this.entrySignalService.clearEntrySignals();
     return { message: 'Entry signals cleared' };
