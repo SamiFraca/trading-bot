@@ -1,5 +1,10 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import {
+  ApiOkResponse,
+  ApiOperation,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
 import { SwingDetectionService } from '../services/swing-detection.service';
 import { CandleRepository } from '../repositories/candle.repository';
 
@@ -12,6 +17,9 @@ export class SwingController {
   ) {}
 
   @Get()
+  @ApiOperation({ summary: 'Get swing points' })
+  @ApiQuery({ name: 'limit', required: false, example: 500 })
+  @ApiOkResponse({ description: 'Swing points returned.' })
   async getSwingPoints(@Query('limit') limit?: string) {
     const candles = await this.candleRepository.getLatestCandles(
       limit ? parseInt(limit, 10) : 500,
@@ -27,6 +35,9 @@ export class SwingController {
   }
 
   @Get('recent')
+  @ApiOperation({ summary: 'Get recent swing points' })
+  @ApiQuery({ name: 'count', required: false, example: 10 })
+  @ApiOkResponse({ description: 'Recent swing points returned.' })
   async getRecentSwingPoints(@Query('count') count?: string) {
     const candles = await this.candleRepository.getLatestCandles(500);
     const swingPoints = this.swingDetectionService.detectSwingPoints(candles);
@@ -43,6 +54,8 @@ export class SwingController {
   }
 
   @Get('last-high')
+  @ApiOperation({ summary: 'Get last swing high' })
+  @ApiOkResponse({ description: 'Last swing high returned.' })
   async getLastSwingHigh() {
     const candles = await this.candleRepository.getLatestCandles(500);
     const swingPoints = this.swingDetectionService.detectSwingPoints(candles);
@@ -55,6 +68,8 @@ export class SwingController {
   }
 
   @Get('last-low')
+  @ApiOperation({ summary: 'Get last swing low' })
+  @ApiOkResponse({ description: 'Last swing low returned.' })
   async getLastSwingLow() {
     const candles = await this.candleRepository.getLatestCandles(500);
     const swingPoints = this.swingDetectionService.detectSwingPoints(candles);
@@ -67,6 +82,9 @@ export class SwingController {
   }
 
   @Get('price-position')
+  @ApiOperation({ summary: 'Get price position relative to swing points' })
+  @ApiQuery({ name: 'price', required: true, example: 92064 })
+  @ApiOkResponse({ description: 'Price position returned.' })
   async getPricePosition(@Query('price') price: string) {
     if (!price) {
       return {
@@ -107,6 +125,10 @@ export class SwingController {
   }
 
   @Get('range')
+  @ApiOperation({ summary: 'Get swing points in a price range' })
+  @ApiQuery({ name: 'minPrice', required: true, example: 90000 })
+  @ApiQuery({ name: 'maxPrice', required: true, example: 94000 })
+  @ApiOkResponse({ description: 'Swing points in range returned.' })
   async getSwingPointsInRange(
     @Query('minPrice') minPrice: string,
     @Query('maxPrice') maxPrice: string,
