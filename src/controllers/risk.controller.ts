@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Post } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { RiskCalculatorService } from '../services/risk-calculator.service';
 import type { RiskConfig } from '../services/risk-config.service';
 import { RiskConfigService } from '../services/risk-config.service';
@@ -9,6 +10,7 @@ export interface RiskCalculationRequest {
   rrRatio: number;
 }
 
+@ApiTags('risk')
 @Controller('risk')
 export class RiskController {
   constructor(

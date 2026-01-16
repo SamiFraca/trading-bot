@@ -1,5 +1,8 @@
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
+import { config } from 'dotenv';
 import { Candle } from '../entities/candle.entity';
+
+config({ path: process.env.NODE_ENV === 'production' ? '.env' : '.env.local' });
 
 // Debug: Log environment variables
 console.log('Environment variables:');

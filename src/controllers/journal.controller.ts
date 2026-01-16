@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import {
   TradeJournalService,
   TradeResult,
@@ -19,6 +20,7 @@ export interface CloseTradeRequest {
   result: TradeResult;
 }
 
+@ApiTags('journal')
 @Controller('journal')
 export class JournalController {
   constructor(private readonly tradeJournalService: TradeJournalService) {}

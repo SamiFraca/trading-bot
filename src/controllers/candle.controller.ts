@@ -1,4 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { CandleBuilderService } from '@services/candle-builder.service';
 
 type CandleResponse = {
@@ -11,6 +12,7 @@ type CandleResponse = {
   isClosed: boolean;
 };
 
+@ApiTags('candles')
 @Controller('candles')
 export class CandleController {
   constructor(private readonly candleBuilderService: CandleBuilderService) {}

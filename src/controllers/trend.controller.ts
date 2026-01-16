@@ -1,10 +1,12 @@
 import { Body, Controller, Delete, Get, Post, Query } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { AlertService } from '../services/alert.service';
 import { EntrySignalService } from '../services/entry-signal.service';
 import { MarketDataService } from '../services/market-data.service';
 import { SignalEmitterService } from '../services/signal-emitter.service';
 import { TrendDetectorService } from '../services/trend-detector.service';
 
+@ApiTags('trend')
 @Controller('trend')
 export class TrendController {
   constructor(

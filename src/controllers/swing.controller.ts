@@ -1,7 +1,9 @@
 import { Controller, Get, Query } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { SwingDetectionService } from '../services/swing-detection.service';
 import { CandleRepository } from '../repositories/candle.repository';
 
+@ApiTags('swings')
 @Controller('swings')
 export class SwingController {
   constructor(

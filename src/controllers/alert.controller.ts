@@ -1,7 +1,9 @@
 import { Body, Controller, Get, Post } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import type { AlertConfig } from '../services/alert.service';
 import { AlertService } from '../services/alert.service';
 
+@ApiTags('alert')
 @Controller('alert')
 export class AlertController {
   constructor(private readonly alertService: AlertService) {}
