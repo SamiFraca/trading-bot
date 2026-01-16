@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { AlertService } from './alert.service';
 import {
   BreakOfStructureService,
@@ -7,11 +7,23 @@ import {
 import { CandleBuilderService } from './candle-builder.service';
 import { EmaService } from './ema.service';
 import { EntrySignalService } from './entry-signal.service';
+import { FileSignalService } from './file-signal.service';
 import { MarketDataService, Trend } from './market-data.service';
 import { PullbackValidatorService } from './pullback-validator.service';
 import { RiskCalculatorService } from './risk-calculator.service';
 import { SignalEmitterService } from './signal-emitter.service';
 import { TimeFilterService } from './time-filter.service';
+
+type RejectionDetail = {
+  timestamp: string;
+  candleIndex: number;
+  price: number;
+  swingPrice?: number;
+  ema20?: number;
+  ema50?: number;
+  ema200?: number;
+  reason?: string;
+};
 
 type EntrySignalStats = {
   evaluations: number;
@@ -23,11 +35,26 @@ type EntrySignalStats = {
   signalsEmitted: number;
   timeFilterRejections: number;
   rejectionReasons: {
-    noLatch: number;
-    latchExpired: number;
-    dippedBelowSwing: number;
-    pullbackInvalid: number;
-    timeWindowOff: number;
+    noLatch: {
+      count: number;
+      lastOccurrences: RejectionDetail[];
+    };
+    latchExpired: {
+      count: number;
+      lastOccurrences: RejectionDetail[];
+    };
+    dippedBelowSwing: {
+      count: number;
+      lastOccurrences: RejectionDetail[];
+    };
+    pullbackInvalid: {
+      count: number;
+      lastOccurrences: RejectionDetail[];
+    };
+    timeWindowOff: {
+      count: number;
+      lastOccurrences: RejectionDetail[];
+    };
   };
   lastEvaluationAt: string | null;
   lastSignalAt: string | null;
@@ -48,11 +75,12 @@ type BosLatch = {
 };
 
 @Injectable()
-export class TrendDetectorService {
+export class TrendDetectorService implements OnModuleInit {
   private readonly logger = new Logger(TrendDetectorService.name);
   private readonly EMA_PERIOD = 200;
   private readonly BOS_LATCH_TTL_CANDLES = 8;
   private readonly BOS_LATCH_MIN_CANDLES_BEFORE_ENTRY = 1;
+  private readonly ENTRY_SIGNAL_STATS_FILE = 'entry-signal-stats.json';
   private previousTrend: Trend | null = null;
   private lastProcessedClosedTimestamp: number | null = null;
   private readonly traceEntryLogs = process.env.TRACE_ENTRY_LOGS === 'true';
@@ -67,11 +95,11 @@ export class TrendDetectorService {
     signalsEmitted: 0,
     timeFilterRejections: 0,
     rejectionReasons: {
-      noLatch: 0,
-      latchExpired: 0,
-      dippedBelowSwing: 0,
-      pullbackInvalid: 0,
-      timeWindowOff: 0,
+      noLatch: { count: 0, lastOccurrences: [] },
+      latchExpired: { count: 0, lastOccurrences: [] },
+      dippedBelowSwing: { count: 0, lastOccurrences: [] },
+      pullbackInvalid: { count: 0, lastOccurrences: [] },
+      timeWindowOff: { count: 0, lastOccurrences: [] },
     },
     lastEvaluationAt: null,
     lastSignalAt: null,
@@ -79,18 +107,121 @@ export class TrendDetectorService {
     lastRejection: null,
   };
 
+  private readonly MAX_REJECTION_HISTORY = 5;
+
+  private addRejectionDetail(
+    reason: keyof typeof this.entrySignalStats.rejectionReasons,
+    detail: RejectionDetail,
+  ): void {
+    const rejectionList = this.entrySignalStats.rejectionReasons[reason];
+    rejectionList.lastOccurrences.push(detail);
+    if (rejectionList.lastOccurrences.length > this.MAX_REJECTION_HISTORY) {
+      rejectionList.lastOccurrences.shift();
+    }
+  }
+
+  private normalizeOccurrences(
+    occurrences: RejectionDetail[] | undefined,
+  ): RejectionDetail[] {
+    if (!occurrences || occurrences.length === 0) {
+      return [];
+    }
+
+    return occurrences.slice(-this.MAX_REJECTION_HISTORY);
+  }
+
+  private getEntrySignalStatsSnapshot(): EntrySignalStats {
+    return JSON.parse(JSON.stringify(this.entrySignalStats)) as EntrySignalStats;
+  }
+
+  private applyStoredEntrySignalStats(stored: EntrySignalStats): void {
+    if (!stored) {
+      return;
+    }
+
+    this.entrySignalStats.evaluations = stored.evaluations ?? 0;
+    this.entrySignalStats.bosBreaks = stored.bosBreaks ?? 0;
+    this.entrySignalStats.pullbackValid = stored.pullbackValid ?? 0;
+    this.entrySignalStats.entrySignalCalculated =
+      stored.entrySignalCalculated ?? 0;
+    this.entrySignalStats.entrySignalNull = stored.entrySignalNull ?? 0;
+    this.entrySignalStats.riskValid = stored.riskValid ?? 0;
+    this.entrySignalStats.signalsEmitted = stored.signalsEmitted ?? 0;
+    this.entrySignalStats.timeFilterRejections =
+      stored.timeFilterRejections ?? 0;
+    this.entrySignalStats.lastEvaluationAt = stored.lastEvaluationAt ?? null;
+    this.entrySignalStats.lastSignalAt = stored.lastSignalAt ?? null;
+    this.entrySignalStats.lastSignal = stored.lastSignal ?? null;
+    this.entrySignalStats.lastRejection = stored.lastRejection ?? null;
+
+    this.entrySignalStats.rejectionReasons.noLatch.count =
+      stored.rejectionReasons?.noLatch?.count ?? 0;
+    this.entrySignalStats.rejectionReasons.noLatch.lastOccurrences =
+      this.normalizeOccurrences(stored.rejectionReasons?.noLatch?.lastOccurrences);
+
+    this.entrySignalStats.rejectionReasons.latchExpired.count =
+      stored.rejectionReasons?.latchExpired?.count ?? 0;
+    this.entrySignalStats.rejectionReasons.latchExpired.lastOccurrences =
+      this.normalizeOccurrences(
+        stored.rejectionReasons?.latchExpired?.lastOccurrences,
+      );
+
+    this.entrySignalStats.rejectionReasons.dippedBelowSwing.count =
+      stored.rejectionReasons?.dippedBelowSwing?.count ?? 0;
+    this.entrySignalStats.rejectionReasons.dippedBelowSwing.lastOccurrences =
+      this.normalizeOccurrences(
+        stored.rejectionReasons?.dippedBelowSwing?.lastOccurrences,
+      );
+
+    this.entrySignalStats.rejectionReasons.pullbackInvalid.count =
+      stored.rejectionReasons?.pullbackInvalid?.count ?? 0;
+    this.entrySignalStats.rejectionReasons.pullbackInvalid.lastOccurrences =
+      this.normalizeOccurrences(
+        stored.rejectionReasons?.pullbackInvalid?.lastOccurrences,
+      );
+
+    this.entrySignalStats.rejectionReasons.timeWindowOff.count =
+      stored.rejectionReasons?.timeWindowOff?.count ?? 0;
+    this.entrySignalStats.rejectionReasons.timeWindowOff.lastOccurrences =
+      this.normalizeOccurrences(
+        stored.rejectionReasons?.timeWindowOff?.lastOccurrences,
+      );
+  }
+
+  private async persistEntrySignalStats(): Promise<void> {
+    try {
+      const snapshot = this.getEntrySignalStatsSnapshot();
+      await this.fileSignalService.saveJson(
+        this.ENTRY_SIGNAL_STATS_FILE,
+        snapshot,
+      );
+    } catch (error) {
+      this.logger.error('Failed to persist entry signal stats', error);
+    }
+  }
+
   constructor(
     private readonly alertService: AlertService,
     private readonly breakOfStructureService: BreakOfStructureService,
     private readonly candleBuilderService: CandleBuilderService,
     private readonly emaService: EmaService,
     private readonly entrySignalService: EntrySignalService,
+    private readonly fileSignalService: FileSignalService,
     private readonly marketDataService: MarketDataService,
     private readonly pullbackValidatorService: PullbackValidatorService,
     private readonly riskCalculatorService: RiskCalculatorService,
     private readonly signalEmitterService: SignalEmitterService,
     private readonly timeFilterService: TimeFilterService,
   ) {}
+
+  async onModuleInit(): Promise<void> {
+    const storedStats = await this.fileSignalService.readJson<EntrySignalStats>(
+      this.ENTRY_SIGNAL_STATS_FILE,
+      this.getEntrySignalStatsSnapshot(),
+    );
+    this.applyStoredEntrySignalStats(storedStats);
+    await this.persistEntrySignalStats();
+  }
 
   detectTrend(): Trend {
     const candles = this.candleBuilderService.getCandles();
@@ -290,10 +421,24 @@ export class TrendDetectorService {
       const candlesSinceBos =
         closedCandles.length - 1 - this.bosLatch.activatedAtCandleIndex;
       if (candlesSinceBos > this.BOS_LATCH_TTL_CANDLES) {
-        this.entrySignalStats.rejectionReasons.latchExpired += 1;
+        this.entrySignalStats.rejectionReasons.latchExpired.count += 1;
+        this.addRejectionDetail('latchExpired', {
+          timestamp: new Date().toUTCString(),
+          candleIndex: closedCandles.length - 1,
+          price: latestCandle.close,
+          swingPrice: this.bosLatch.swingHigh.price,
+          reason: `expired after ${candlesSinceBos} candles`,
+        });
         this.clearBosLatch(`expired after ${candlesSinceBos} candles`);
       } else if (latestCandle.close <= this.bosLatch.swingHigh.price) {
-        this.entrySignalStats.rejectionReasons.dippedBelowSwing += 1;
+        this.entrySignalStats.rejectionReasons.dippedBelowSwing.count += 1;
+        this.addRejectionDetail('dippedBelowSwing', {
+          timestamp: new Date().toUTCString(),
+          candleIndex: closedCandles.length - 1,
+          price: latestCandle.close,
+          swingPrice: this.bosLatch.swingHigh.price,
+          reason: `price ${latestCandle.close.toFixed(2)} <= swing ${this.bosLatch.swingHigh.price.toFixed(2)}`,
+        });
         this.clearBosLatch('price closed back below swing high');
       }
     }
@@ -324,7 +469,16 @@ export class TrendDetectorService {
       // Track time filter rejections only when other conditions are met
       if (isBosLatchReadyForEntry && pullbackValidation.isValid) {
         this.entrySignalStats.timeFilterRejections += 1;
-        this.entrySignalStats.rejectionReasons.timeWindowOff += 1;
+        this.entrySignalStats.rejectionReasons.timeWindowOff.count += 1;
+        this.addRejectionDetail('timeWindowOff', {
+          timestamp: new Date().toUTCString(),
+          candleIndex: closedCandles.length - 1,
+          price: latestCandle.close,
+          ema20: pullbackValidation.ema20 || undefined,
+          ema50: pullbackValidation.ema50 || undefined,
+          ema200: pullbackValidation.ema200 || undefined,
+          reason: `Outside trading hours (UTC Hour: ${sessionInfo.utcHour})`,
+        });
       }
     }
 
@@ -395,9 +549,27 @@ export class TrendDetectorService {
     } else {
       // Track rejection reasons when entry signal is not generated
       if (!isBosLatchReadyForEntry && pullbackValidation.isValid && isWithinTradingHours) {
-        this.entrySignalStats.rejectionReasons.noLatch += 1;
+        this.entrySignalStats.rejectionReasons.noLatch.count += 1;
+        this.addRejectionDetail('noLatch', {
+          timestamp: new Date().toUTCString(),
+          candleIndex: closedCandles.length - 1,
+          price: latestCandle.close,
+          ema20: pullbackValidation.ema20 || undefined,
+          ema50: pullbackValidation.ema50 || undefined,
+          ema200: pullbackValidation.ema200 || undefined,
+          reason: 'BOS latch not active or not ready for entry',
+        });
       } else if (isBosLatchReadyForEntry && !pullbackValidation.isValid && isWithinTradingHours) {
-        this.entrySignalStats.rejectionReasons.pullbackInvalid += 1;
+        this.entrySignalStats.rejectionReasons.pullbackInvalid.count += 1;
+        this.addRejectionDetail('pullbackInvalid', {
+          timestamp: new Date().toUTCString(),
+          candleIndex: closedCandles.length - 1,
+          price: latestCandle.close,
+          ema20: pullbackValidation.ema20 || undefined,
+          ema50: pullbackValidation.ema50 || undefined,
+          ema200: pullbackValidation.ema200 || undefined,
+          reason: `Touch: ${pullbackValidation.isTouchingEMA20or50}, Above50: ${pullbackValidation.isAboveEMA50}, Above200: ${pullbackValidation.isAboveEMA200}`,
+        });
       }
     }
 
@@ -410,6 +582,8 @@ export class TrendDetectorService {
       this.previousTrend = trend;
       this.signalEmitterService.emitSignal(trend, currentPrice);
     }
+
+    await this.persistEntrySignalStats();
   }
 
   private clearBosLatch(reason: string): void {
