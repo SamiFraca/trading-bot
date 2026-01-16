@@ -22,7 +22,10 @@ class AlertConfigUpdateDto implements Partial<AlertConfig> {
   @ApiProperty({ example: '1234567890', required: false })
   discordUserId?: string;
 
-  @ApiProperty({ example: 'https://discord.com/api/webhooks/...', required: false })
+  @ApiProperty({
+    example: 'https://discord.com/api/webhooks/...',
+    required: false,
+  })
   discordWebhookUrl?: string;
 }
 

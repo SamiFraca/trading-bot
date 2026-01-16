@@ -189,9 +189,7 @@ export class TrendController {
   @ApiOperation({ summary: 'Create a test entry signal' })
   @ApiBody({ type: EntrySignalTestRequestDto })
   @ApiOkResponse({ description: 'Test entry signal created.' })
-  async createTestEntrySignal(
-    @Body() body?: EntrySignalTestRequestDto,
-  ) {
+  async createTestEntrySignal(@Body() body?: EntrySignalTestRequestDto) {
     const entry = body?.entry ?? 92064;
     const stop = body?.stop ?? 91250;
     const rr = body?.rr ?? 2.1;
